@@ -131,10 +131,10 @@ export function TiltCard({ children, onClick, style, 'aria-label': ariaLabel }) 
       const x = (e.clientX - r.left)  / r.width  - 0.5;
       const y = (e.clientY - r.top)   / r.height - 0.5;
       ref.current.style.transform =
-        `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) translateZ(8px) scale(1.02)`;
+        `perspective(1200px) rotateX(${-y * 2.5}deg) rotateY(${x * 2.5}deg) translateY(-2px)`;
       const sh = ref.current.querySelector('.shine');
       if (sh) sh.style.background =
-        `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(255,255,255,.13) 0%, transparent 65%)`;
+        `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(255,255,255,.05) 0%, transparent 60%)`;
     });
   }, []);
 
@@ -178,21 +178,22 @@ export function DocForm({ nd, setNd }) {
   const lbl = {
     fontSize: 11.5, fontWeight: 700, color: 'var(--tx3)',
     display: 'block', marginBottom: 6,
-    textTransform: 'uppercase', letterSpacing: '.6px',
+    textTransform: 'none', letterSpacing: 0,
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {[
-        { l: 'Document Name *',   p: 'e.g. Aadhar Card, Passport', k: 'name' },
-        { l: 'Document Number *', p: 'e.g. XXXX XXXX 4521',        k: 'num'  },
+        { l: 'Document Name *',   p: 'e.g. Passport, Health insurance', k: 'name' },
+        { l: 'Document Number *', p: 'e.g. X0000000',        k: 'num'  },
         { l: 'Issued By',         p: 'Issuing authority',           k: 'by'   },
       ].map(({ l, p, k }) => {
         const validation = k === 'num' && nd[k] ? validateIndianDocument(nd[k]) : null;
         return (
           <div key={k}>
-            <label style={lbl}>{l}</label>
+            <label htmlFor={`docf-${k}`} style={lbl}>{l}</label>
             <input
+              id={`docf-${k}`}
               className="ainp"
               placeholder={p}
               value={nd[k]}
@@ -215,8 +216,9 @@ export function DocForm({ nd, setNd }) {
       })}
 
       <div>
-        <label style={lbl}>Category</label>
+        <label htmlFor="docf-cat" style={lbl}>Category</label>
         <select
+          id="docf-cat"
           className="ainp"
           value={nd.cat}
           onChange={(e) => setNd((n) => ({ ...n, cat: e.target.value }))}
@@ -229,20 +231,21 @@ export function DocForm({ nd, setNd }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div>
-          <label style={lbl}>Issue Date</label>
-          <input type="date" className="ainp" value={nd.issued}
+          <label htmlFor="docf-issued" style={lbl}>Issue Date</label>
+          <input id="docf-issued" type="date" className="ainp" value={nd.issued}
             onChange={(e) => setNd((n) => ({ ...n, issued: e.target.value }))} />
         </div>
         <div>
-          <label style={lbl}>Expiry Date</label>
-          <input type="date" className="ainp" value={nd.expires}
+          <label htmlFor="docf-expires" style={lbl}>Expiry Date</label>
+          <input id="docf-expires" type="date" className="ainp" value={nd.expires}
             onChange={(e) => setNd((n) => ({ ...n, expires: e.target.value }))} />
         </div>
       </div>
 
       <div>
-        <label style={lbl}>Notes</label>
+        <label htmlFor="docf-notes" style={lbl}>Notes</label>
         <textarea
+          id="docf-notes"
           className="ainp"
           rows={3}
           placeholder="Additional details…"

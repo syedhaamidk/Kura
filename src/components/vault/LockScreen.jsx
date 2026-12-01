@@ -1,141 +1,72 @@
 import { useState } from 'react';
-import { ShieldCheck, Sun, Moon, ChevronRight, Loader2, Check, AlertTriangle, Globe } from 'lucide-react';
+import { Loader2, Check } from 'lucide-react';
+import '../../kura/app.css';
 
 /**
- * Lock screen — handles v1 (PIN keypad) and v2 (passphrase) unlock.
+ * Kura lock screen — v1 PIN keypad and v2 passphrase. All unlock logic lives in
+ * VaultApp; this component is presentation only.
  */
 export default function LockScreen({
-  phase, dark, setDark, onBack, vaultVersion, pin, setPin, pinErr, unlockErr, unlockOk,
+  phase, onBack, vaultVersion, pin, setPin, pinErr, unlockErr, unlockOk,
   lockedOut, lockRemain, pressKey, passphraseInput, setPassphraseInput, handlePassphraseSubmit,
-  showPassphraseSetup, setShowPassphraseSetup, supabaseEnabled, user, authBusy,
-  handleGoogleSignIn, syncErr, DEMO_MODE, DEMO_PIN, PIN_LEN,
+  setShowPassphraseSetup, supabaseEnabled, user, authBusy, handleGoogleSignIn, syncErr,
+  DEMO_MODE, DEMO_PIN, PIN_LEN,
 }) {
-  const [showPassphrase, setShowPassphrase] = useState(false);
+  const [show, setShow] = useState(false);
+  const turn = vaultVersion === 'v2' ? Math.min((passphraseInput || '').length, 24) * 15 : (pin?.length || 0) * 60;
+  const status = phase === 'boot' ? 'Loading…' : phase === 'unlocking' ? 'Opening the Kura…'
+    : vaultVersion === 'v2' ? 'Enter your passphrase' : vaultVersion === 'none' ? 'Create a passphrase to begin' : 'Enter your PIN';
 
   return (
-    <div
-      className="app lock-wrap"
-      data-t={dark ? 'dark' : 'light'}
-      style={{ height: '100vh', minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', position: 'relative', overflowY: 'auto', overflowX: 'hidden', padding: 'max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom))' }}
-    >
-      <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 600, background: 'radial-gradient(circle, var(--acs) 0%, transparent 65%)', pointerEvents: 'none' }} />
-
-      <button className="abic" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDark((d) => !d)} style={{ position: 'absolute', top: 16, right: 16, background: 'var(--gl)', backdropFilter: 'blur(12px)', border: '1px solid var(--glb)', borderRadius: 10 }}>
-        {dark ? <Sun size={15} /> : <Moon size={15} />}
-      </button>
-      {onBack && (
-        <button className="abic" onClick={onBack} style={{ position: 'absolute', top: 16, left: 16, background: 'var(--gl)', backdropFilter: 'blur(12px)', border: '1px solid var(--glb)', borderRadius: 10, width: 'auto', padding: '6px 12px', gap: 5, color: 'var(--tx3)', fontSize: 12, display: 'flex', alignItems: 'center' }}>
-          <ChevronRight size={13} style={{ transform: 'rotate(180deg)' }} /> Site
-        </button>
-      )}
-
-      <div className="acard fl" style={{ padding: 'clamp(28px, 7vw, 44px) clamp(20px, 6vw, 52px)', textAlign: 'center', width: 'min(420px, calc(100vw - 32px))', boxShadow: 'var(--s4)' }}>
-        <div style={{ position: 'relative', width: 76, height: 76, margin: '0 auto 22px' }}>
-          <div className="pu" style={{ position: 'absolute', top: -12, right: -12, bottom: -12, left: -12, borderRadius: '50%', border: '2px solid var(--ac1)', opacity: 0.6 }} />
-          <div style={{ width: 76, height: 76, borderRadius: '50%', background: 'var(--acs)', border: '2px solid var(--ac1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: unlockOk ? 'var(--gr)' : 'var(--act)', transition: 'color .3s' }}>
-            {phase === 'unlocking' ? <Loader2 size={32} className="spin" /> : unlockOk ? <Check size={32} /> : <ShieldCheck size={32} />}
-          </div>
+    <div className="kx app lock-wrap" data-t="dark" style={{ background: '#3A0F0A' }}>
+      <main id="main-content" tabIndex={-1}>
+      <div id="lock">
+        {onBack && <button className="lk" type="button" onClick={onBack} style={{ position: 'absolute', top: 16, left: 16 }}>← Back to site</button>}
+        <div id="seal" lang="ja" aria-hidden="true" style={{ transform: unlockOk ? 'rotate(120deg) scale(1.2)' : `rotate(${turn}deg)` }}>
+          {phase === 'unlocking' ? <Loader2 size={44} className="spin" /> : unlockOk ? <Check size={48} strokeWidth={2.5} /> : <span style={{ display: 'inline-block', transform: `rotate(${-turn}deg)`, transition: 'transform .6s var(--spring)' }}>蔵</span>}
         </div>
+        <h1>Kura</h1>
+        <div aria-live="polite">{status}</div>
 
-        <h1 className="gtext" style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-.5px', margin: '0 0 5px', fontFamily: "'Space Grotesk', sans-serif" }}>VaultID</h1>
-        <p style={{ fontSize: 13, color: 'var(--tx3)', margin: '0 0 28px' }}>
-          {phase === 'boot' ? 'Loading…' : phase === 'unlocking' ? 'Deriving key…' : vaultVersion === 'v2' ? 'Enter passphrase to unlock' : 'Enter PIN to unlock'}
-        </p>
+        {phase !== 'boot' && vaultVersion === 'v2' && (<>
+          <input className="pp" type={show ? 'text' : 'password'} value={passphraseInput} placeholder="Passphrase" aria-label="Passphrase"
+            autoComplete="current-password" onChange={(e) => setPassphraseInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handlePassphraseSubmit(); }} />
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="pill" type="button" style={{ minHeight: 44 }} onClick={() => setShow((s) => !s)}>{show ? 'Hide' : 'Show'}</button>
+            <button className="pill solid" type="button" style={{ minHeight: 44 }} onClick={handlePassphraseSubmit}>Unlock</button>
+          </div>
+        </>)}
 
-        {/* v2: passphrase field */}
-        {phase !== 'boot' && vaultVersion === 'v2' && (
-          <>
-            <div style={{ marginBottom: 28 }}>
-              <input
-                type={showPassphrase ? 'text' : 'password'}
-                className="ainp"
-                placeholder="Enter passphrase"
-                value={passphraseInput}
-                onChange={(e) => setPassphraseInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handlePassphraseSubmit(); }}
-                autoComplete="current-password"
-                aria-label="Passphrase"
-                style={{ width: '100%', textAlign: 'center', letterSpacing: 2, fontFamily: "'JetBrains Mono', monospace" }}
-              />
-            </div>
-            {unlockErr && <p role="alert" style={{ color: 'var(--re)', fontSize: 12, marginTop: 14, fontWeight: 500 }}>{unlockErr}</p>}
-            {unlockOk && <p role="status" aria-live="polite" style={{ color: 'var(--gr)', fontSize: 12, marginTop: 14, fontWeight: 600 }}>Unlocked ✓</p>}
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 14 }}>
-              <span className="sbadge"><ShieldCheck size={10} />AES-256-GCM · Passphrase</span>
-            </div>
-          </>
-        )}
+        {phase !== 'boot' && vaultVersion === 'v1' && (<>
+          <div className={`dots${pinErr ? ' shk' : ''}`} role="status" aria-label={`${pin.length} of ${PIN_LEN} digits entered`}>
+            {Array.from({ length: PIN_LEN }).map((_, i) => <i key={i} className={pin.length > i ? 'on' : ''} />)}
+          </div>
+          <div className="keys">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <button key={n} type="button" aria-label={`Enter ${n}`} onClick={() => pressKey(String(n))}>{n}</button>)}
+            <span />
+            <button type="button" aria-label="Enter 0" onClick={() => pressKey('0')}>0</button>
+            <button type="button" className="del" aria-label="Delete last digit" onClick={() => setPin((p) => p.slice(0, -1))}>Delete</button>
+          </div>
+          <small>A PIN gives limited security. Upgrade to a passphrase for stronger protection.</small>
+          {DEMO_MODE && <small>Demo PIN: <b>{DEMO_PIN}</b></small>}
+        </>)}
 
-        {/* v1: PIN keypad */}
-        {phase !== 'boot' && vaultVersion === 'v1' && (
-          <>
-            <div
-              className={pinErr ? 'shk' : ''}
-              style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 28 }}
-              role="status"
-              aria-label={`${pin.length} of ${PIN_LEN} digits entered`}
-              aria-live="polite"
-            >
-              {Array.from({ length: PIN_LEN }).map((_, i) => (
-                <div key={i} style={{ width: 13, height: 13, borderRadius: 4, background: pin.length > i ? 'var(--ac1)' : 'var(--bd2)', transition: 'all .15s', boxShadow: pin.length > i ? '0 0 12px var(--ac1)' : undefined }} />
-              ))}
-            </div>
-
-            <div className="lock-keys" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 72px)', gap: 10, justifyContent: 'center' }}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                <button key={n} className="nk" aria-label={`Enter ${n}`} onClick={() => pressKey(String(n))}>{n}</button>
-              ))}
-              <div />
-              <button className="nk" aria-label="Enter 0" onClick={() => pressKey('0')}>0</button>
-              <button className="nk" aria-label="Delete last digit" style={{ fontSize: 16 }} onClick={() => setPin((p) => p.slice(0, -1))}>⌫</button>
-            </div>
-
-            {lockedOut && <p style={{ color: 'var(--re)', fontSize: 12, marginTop: 14, fontWeight: 600 }}>Too many attempts — try again in {lockRemain}s</p>}
-            {!lockedOut && pinErr && <p style={{ color: 'var(--re)', fontSize: 12, marginTop: 14, fontWeight: 500 }}>Incorrect PIN — try again</p>}
-            {!lockedOut && unlockErr && <p role="alert" style={{ color: 'var(--re)', fontSize: 12, marginTop: 14, fontWeight: 500 }}>{unlockErr}</p>}
-            {unlockOk && <p role="status" aria-live="polite" style={{ color: 'var(--gr)', fontSize: 12, marginTop: 14, fontWeight: 600 }}>Unlocked ✓</p>}
-
-            {DEMO_MODE && (
-              <p style={{ color: 'var(--tx4)', fontSize: 11, marginTop: 20 }}>
-                Demo PIN: <code style={{ color: 'var(--act)', fontFamily: "'JetBrains Mono', monospace" }}>{DEMO_PIN}</code>
-              </p>
-            )}
-            {vaultVersion === 'v1' && (
-              <p style={{ color: 'var(--am)', fontSize: 11, marginTop: 14, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                <AlertTriangle size={12} />PIN security is limited — upgrade to a passphrase for stronger protection.
-              </p>
-            )}
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 14 }}>
-              <span className="sbadge"><ShieldCheck size={10} />AES-256-GCM · Groq AI</span>
-            </div>
-          </>
-        )}
-
-        {/* new vault: prompt to create a passphrase */}
         {phase !== 'boot' && vaultVersion === 'none' && (
-          <div style={{ marginTop: 8 }}>
-            <button className="abtn abp" onClick={() => setShowPassphraseSetup(true)}>
-              Create Passphrase
-            </button>
-          </div>
+          <button className="pill solid" type="button" style={{ minHeight: 48 }} onClick={() => setShowPassphraseSetup(true)}>Create passphrase</button>
         )}
-      </div>
 
-      {supabaseEnabled && (
-        <div style={{ marginTop: 18, textAlign: 'center', maxWidth: 420, width: 'calc(100% - 32px)' }}>
-          {user ? (
-            <p style={{ color: 'var(--tx3)', fontSize: 12 }}>
-              Cloud account connected: {user.email || user.user_metadata?.full_name || 'signed in'}
-            </p>
-          ) : (
-            <button className="abtn abg" type="button" onClick={handleGoogleSignIn} disabled={authBusy}>
-              {authBusy ? <Loader2 size={14} className="spin" /> : <Globe size={14} />}
-              {authBusy ? 'Signing in…' : 'Sign in with Google to restore cloud vault'}
-            </button>
-          )}
-          {syncErr && <p role="alert" style={{ color: 'var(--re)', fontSize: 11, marginTop: 8 }}>{syncErr}</p>}
-        </div>
-      )}
+        {lockedOut && <small role="alert" className="bad">Too many attempts. Try again in {lockRemain}s.</small>}
+        {!lockedOut && pinErr && <small role="alert" className="bad">Incorrect PIN. Try again.</small>}
+        {!lockedOut && unlockErr && <small role="alert" className="bad">{unlockErr}</small>}
+
+        {supabaseEnabled && (user
+          ? <small>Cloud account connected: {user.email || user.user_metadata?.full_name || 'signed in'}</small>
+          : <button className="lk" type="button" onClick={handleGoogleSignIn} disabled={authBusy}>{authBusy ? 'Signing in…' : 'Sign in with Google to restore cloud vault'}</button>)}
+        {syncErr && <small role="alert" className="bad">{syncErr}</small>}
+        <small>AES-256-GCM encryption on this device</small>
+      </div>
+      </main>
     </div>
   );
 }

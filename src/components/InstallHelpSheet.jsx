@@ -3,7 +3,7 @@ import { X, Share, Plus, Check, MoreVertical, Download, Globe } from 'lucide-rea
 /**
  * InstallHelpSheet — manual install instructions for platforms where the
  * native beforeinstallprompt is unavailable (iOS Safari, dismissed prompts,
- * Firefox, Safari desktop). Bottom-sheet styled to match the VaultID dark
+ * Firefox, Safari desktop). Bottom-sheet styled to match the Kura dark
  * UI. On Chromium with a pending prompt, the UI calls promptInstall()
  * directly and this sheet never appears.
  */
@@ -11,17 +11,17 @@ const STEPS = {
   ios: [
     { Ic: Share, t: 'Tap the Share button', d: 'The square-with-arrow icon in Safari’s toolbar.' },
     { Ic: Plus, t: 'Tap “Add to Home Screen”', d: 'Scroll the share sheet down a little to find it.' },
-    { Ic: Check, t: 'Tap “Add”', d: 'VaultID appears on your Home Screen like a native app.' },
+    { Ic: Check, t: 'Tap “Add”', d: 'Kura appears on your Home Screen like a native app.' },
   ],
   android: [
     { Ic: MoreVertical, t: 'Open the browser menu', d: 'The ⋮ icon at the top corner of Chrome.' },
     { Ic: Download, t: 'Tap “Install app”', d: 'On some versions it says “Add to Home screen” instead.' },
-    { Ic: Check, t: 'Confirm Install', d: 'VaultID installs as a real app — offline-capable, full-screen.' },
+    { Ic: Check, t: 'Confirm Install', d: 'Kura installs as a real app — offline-capable, full-screen.' },
   ],
   desktop: [
     { Ic: Download, t: 'Click the install icon', d: 'Look for the monitor-and-arrow icon at the right of the address bar.' },
-    { Ic: MoreVertical, t: 'Or use the browser menu', d: '⋮ → “Install VaultID…” (Edge: Apps → Install this site as an app).' },
-    { Ic: Check, t: 'Click Install', d: 'VaultID gets its own window and taskbar/dock icon.' },
+    { Ic: MoreVertical, t: 'Or use the browser menu', d: '⋮ → “Install Kura…” (Edge: Apps → Install this site as an app).' },
+    { Ic: Check, t: 'Click Install', d: 'Kura gets its own window and taskbar/dock icon.' },
   ],
   other: [
     { Ic: Globe, t: 'Use an install-capable browser', d: 'Open this page in Chrome or Edge (any device) or Safari (iPhone/iPad).' },
@@ -35,9 +35,9 @@ export default function InstallHelpSheet({ open, onClose, platform = 'desktop' }
   const steps = STEPS[platform] || STEPS.other;
   return (
     <div
-      role="dialog"
+      role="dialog" tabIndex={-1}
       aria-modal="true"
-      aria-label="How to install VaultID"
+      aria-label="How to install Kura"
       onClick={onClose}
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
@@ -60,8 +60,8 @@ export default function InstallHelpSheet({ open, onClose, platform = 'desktop' }
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
           <img src="/icon-192.png" alt="" width={44} height={44} style={{ borderRadius: 12 }} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, fontFamily: "'Space Grotesk', sans-serif" }}>
-              Install VaultID
+            <div style={{ fontWeight: 700, fontSize: 16, fontFamily: 'var(--font-display)' }}>
+              Install Kura
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--tx2, #AAAACC)' }}>
               A real install — own window, offline support, no browser chrome.
@@ -80,8 +80,8 @@ export default function InstallHelpSheet({ open, onClose, platform = 'desktop' }
               <span style={{
                 width: 30, height: 30, borderRadius: 9, flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(123,111,232,.14)', border: '1px solid rgba(123,111,232,.35)',
-                color: '#B0A8FF',
+                background: 'rgba(212,162,74,.14)', border: '1px solid rgba(212,162,74,.35)',
+                color: '#EBC77A',
               }}>
                 <Ic size={15} />
               </span>
@@ -96,7 +96,7 @@ export default function InstallHelpSheet({ open, onClose, platform = 'desktop' }
           type="button" onClick={onClose}
           style={{
             width: '100%', marginTop: 14, padding: '12px 0', border: 'none', borderRadius: 10,
-            background: 'linear-gradient(135deg,#7B6FE8,#C060F0)', color: '#fff',
+            background: '#D4A24A', color: '#17110A',
             fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
           }}
         >

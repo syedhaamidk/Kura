@@ -15,7 +15,7 @@ export function AddDocumentModal({
     <div className="mbg" onClick={onCancel}>
       <div className="mbox si" role="dialog" aria-modal="true" aria-label={editingId ? 'Edit document' : 'Add document'} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>{editingId ? 'Edit Document' : 'Add Document'}</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>{editingId ? 'Edit Document' : 'Add Document'}</h3>
           <button className="abic" aria-label="Close" onClick={onCancel}><X size={18} /></button>
         </div>
 
@@ -30,7 +30,7 @@ export function AddDocumentModal({
 
         {addTab === 'scan' && (
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--acs)', border: '1px solid rgba(123,111,232,.25)', borderRadius: 9, padding: '8px 12px', marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--acs)', border: '1px solid var(--bd2)', borderRadius: 9, padding: '8px 12px', marginBottom: 16 }}>
               <Sparkles size={13} style={{ color: 'var(--ac1)', flexShrink: 0 }} />
               <span style={{ fontSize: 12, color: 'var(--act)', flex: 1 }}>Powered by <strong>Groq</strong> · Free tier</span>
               <span style={{ fontSize: 10, color: 'var(--tx4)' }}>PNG/JPG/WEBP · max 2.5 MB</span>
@@ -48,10 +48,10 @@ export function AddDocumentModal({
                 tabIndex={0}
                 aria-label="Choose a document image"
               >
-                <div style={{ width: 54, height: 54, borderRadius: 14, background: 'linear-gradient(135deg, var(--ac1), var(--ac2))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', boxShadow: '0 4px 16px rgba(108,92,231,.3)' }}>
+                <div style={{ width: 54, height: 54, borderRadius: 14, background: 'var(--ac1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', boxShadow: '0 4px 16px rgba(108,92,231,.3)' }}>
                   <Upload size={24} color="#fff" />
                 </div>
-                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--tx2)', margin: '0 0 5px', fontFamily: "'Space Grotesk', sans-serif" }}>Drop your document here</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--tx2)', margin: '0 0 5px', fontFamily: 'var(--font-display)' }}>Drop your document here</p>
                 <p style={{ fontSize: 12, color: 'var(--tx3)', margin: '0 0 4px' }}>PNG, JPG or WEBP · max 2.5 MB</p>
                 <p style={{ fontSize: 11, color: 'var(--tx4)', margin: '0 0 18px' }}>For PDFs: take a screenshot first, then upload the image</p>
                 <button type="button" className="abtn abp" style={{ fontSize: 13 }} onClick={(e) => e.stopPropagation()}>Browse Files</button>
@@ -61,10 +61,10 @@ export function AddDocumentModal({
 
             {analyzing && (
               <div style={{ textAlign: 'center', padding: '48px 20px' }}>
-                <div style={{ width: 58, height: 58, borderRadius: '50%', background: 'linear-gradient(135deg, var(--ac1), var(--ac2))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}>
+                <div style={{ width: 58, height: 58, borderRadius: '50%', background: 'var(--ac1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}>
                   <Loader2 size={28} color="#fff" className="spin" />
                 </div>
-                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--tx)', margin: '0 0 4px', fontFamily: "'Space Grotesk', sans-serif" }}>Groq AI reading document…</p>
+                <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--tx)', margin: '0 0 4px', fontFamily: 'var(--font-display)' }}>Groq AI reading document…</p>
                 <p style={{ fontSize: 12, color: 'var(--tx3)', margin: 0 }}>{file?.name}</p>
                 {filePrev && <img src={filePrev} style={{ width: '100%', maxHeight: 90, objectFit: 'contain', borderRadius: 8, marginTop: 12, opacity: 0.5 }} alt="" />}
               </div>
@@ -120,7 +120,7 @@ export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft,
               <AlertTriangle size={20} />
             </div>
             <div>
-              <h3 style={{ margin: '0 0 3px', fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>Emergency Card</h3>
+              <h3 style={{ margin: '0 0 3px', fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>Emergency Card</h3>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>Present to medical staff · QR for quick access</p>
             </div>
           </div>
@@ -130,12 +130,12 @@ export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft,
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, alignItems: 'start', marginBottom: 16 }}>
           <div style={{ background: 'var(--res)', border: '1px solid rgba(248,113,113,.2)', borderRadius: 14, padding: 18, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             {[
-              { l: 'Blood Type', v: <span style={{ fontSize: 26, fontWeight: 700, color: 'var(--re)', fontFamily: "'Space Grotesk', sans-serif" }}>{emergency.bloodType || '—'}</span> },
+              { l: 'Blood Type', v: <span style={{ fontSize: 26, fontWeight: 700, color: 'var(--re)', fontFamily: 'var(--font-display)' }}>{emergency.bloodType || '—'}</span> },
               { l: 'Organ Donor', v: emergency.donor ? 'Yes ✓' : 'No' },
               { l: 'Allergies', v: (emergency.allergies || []).join(', ') || 'None listed' },
               { l: 'Medications', v: (emergency.medications || []).join(', ') || 'None listed' },
               { l: 'Conditions', v: (emergency.conditions || []).join(', ') || 'None listed' },
-              { l: 'Emergency Contact', v: <div><div style={{ fontWeight: 600, fontSize: 13, color: 'var(--tx)' }}>{(emergency.contact || {}).name || 'Not provided'}</div><div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{(emergency.contact || {}).phone}</div></div> },
+              { l: 'Emergency Contact', v: <div><div style={{ fontWeight: 600, fontSize: 13, color: 'var(--tx)' }}>{(emergency.contact || {}).name || 'Not provided'}</div><div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{(emergency.contact || {}).phone}</div></div> },
             ].map((r) => (
               <div key={r.l}>
                 <div className="lbl" style={{ marginBottom: 4 }}>{r.l}</div>
@@ -211,7 +211,7 @@ export function ChangePinModal({ pinModal, pinOld, pinNew, pinNew2, pinChErr, pi
     <div className="mbg" onClick={onClose}>
       <div className="mbox si" role="dialog" aria-modal="true" aria-label="Change PIN" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>Change PIN</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>Change PIN</h3>
           <button className="abic" aria-label="Close" onClick={onClose}><X size={18} /></button>
         </div>
 
@@ -224,15 +224,15 @@ export function ChangePinModal({ pinModal, pinOld, pinNew, pinNew2, pinChErr, pi
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <label>
             <div className="lbl" style={{ marginBottom: 5 }}>Current PIN</div>
-            <input type="password" inputMode="numeric" maxLength={6} value={pinOld} onChange={(e) => setPinOld(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: "'JetBrains Mono', monospace" }} />
+            <input type="password" inputMode="numeric" maxLength={6} value={pinOld} onChange={(e) => setPinOld(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: 'var(--font-mono)' }} />
           </label>
           <label>
             <div className="lbl" style={{ marginBottom: 5 }}>New PIN (6 digits)</div>
-            <input type="password" inputMode="numeric" maxLength={6} value={pinNew} onChange={(e) => setPinNew(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: "'JetBrains Mono', monospace" }} />
+            <input type="password" inputMode="numeric" maxLength={6} value={pinNew} onChange={(e) => setPinNew(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: 'var(--font-mono)' }} />
           </label>
           <label>
             <div className="lbl" style={{ marginBottom: 5 }}>Confirm New PIN</div>
-            <input type="password" inputMode="numeric" maxLength={6} value={pinNew2} onChange={(e) => setPinNew2(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: "'JetBrains Mono', monospace" }} />
+            <input type="password" inputMode="numeric" maxLength={6} value={pinNew2} onChange={(e) => setPinNew2(e.target.value.replace(/\D/g, ''))} className="ainp" style={{ width: '100%', letterSpacing: 4, fontFamily: 'var(--font-mono)' }} />
           </label>
         </div>
 
@@ -258,7 +258,7 @@ export function UpgradePrompt({ showUpgradePrompt, onClose, onUpgrade }) {
             <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--ams)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--am)' }}>
               <AlertTriangle size={18} />
             </div>
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>Upgrade Security</h3>
+            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>Upgrade Security</h3>
           </div>
           <button className="abic" aria-label="Close" onClick={onClose}><span aria-hidden="true">×</span></button>
         </div>
@@ -283,7 +283,7 @@ export function ScanConsent({ showScanConsent, onClose, onGroq, onDevice }) {
     <div className="mbg" onClick={onClose}>
       <div className="mbox si" role="dialog" aria-modal="true" aria-label="Scan consent" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>Scan Document</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>Scan Document</h3>
           <button className="abic" aria-label="Close" onClick={onClose}><span aria-hidden="true">×</span></button>
         </div>
         <p style={{ fontSize: 14, color: 'var(--tx2)', lineHeight: 1.6, marginBottom: 16 }}>
@@ -330,7 +330,7 @@ export function AuditLogModal({ showAuditLog, onClose }) {
     <div className="mbg" onClick={onClose}>
       <div className="mbox si" role="dialog" aria-modal="true" aria-label="Audit log" tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>Audit Log</h3>
+          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>Audit Log</h3>
           <button className="abic" aria-label="Close audit log" onClick={onClose}><span aria-hidden="true">×</span></button>
         </div>
         <div style={{ maxHeight: 360, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -339,7 +339,7 @@ export function AuditLogModal({ showAuditLog, onClose }) {
           ) : (
             [...entries].reverse().map((entry, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--bg2)', borderRadius: 8 }}>
-                <span style={{ fontSize: 11, color: 'var(--tx4)', fontFamily: "'JetBrains Mono', monospace", flexShrink: 0 }}>
+                <span style={{ fontSize: 11, color: 'var(--tx4)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
                   {new Date(entry.ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <span style={{ fontSize: 12, color: 'var(--tx2)', fontWeight: 600, textTransform: 'capitalize' }}>

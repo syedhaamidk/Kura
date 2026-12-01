@@ -1,5 +1,5 @@
 /**
- * VaultID — Cloud Sync Module
+ * Kura — Cloud Sync Module
  *
  * Identity (Google OAuth) and storage (Postgres) are handled by Supabase.
  * Encryption is handled entirely client-side in crypto.js — this module

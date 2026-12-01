@@ -1,5 +1,5 @@
 /**
- * VaultID — /api/scan backend tests
+ * Kura — /api/scan backend tests
  *
  * Covers the serverless Groq proxy without touching the network: global
  * fetch is mocked (Supabase token verify + Groq completions), env is

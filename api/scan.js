@@ -1,5 +1,5 @@
 /**
- * VaultID — /api/scan
+ * Kura — /api/scan
  *
  * Server-side proxy for Groq vision. The API key is read only here and is
  * never bundled into the client. The endpoint requires a valid Supabase

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * VaultID — sync tests
+ * Kura — sync tests
  *
  * Verifies v1/v2 push/pull and the conflict matrix.
  */

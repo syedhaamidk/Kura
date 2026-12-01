@@ -1,7 +1,7 @@
 # WCAG 2.1 AA Accessibility Audit
 
 **Date:** 2026-09-29
-**Scope:** VaultID app (landing page + vault)
+**Scope:** Kura app (landing page + vault)
 
 ## What's already good
 

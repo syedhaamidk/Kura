@@ -1,242 +1,244 @@
 <div align="center">
 
-# 🔐 VaultID
+<img src="docs/icon.svg" alt="Kura wax seal" width="112" height="112" />
 
-**Zero-Knowledge Encrypted Document Vault**
+# Kura <sub>蔵</sub>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![Web Crypto](https://img.shields.io/badge/Web_Crypto-AES--256--GCM-7B6FE8)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
-[![PWA](https://img.shields.io/badge/PWA-Offline%20Ready-34D399)](https://web.dev/progressive-web-apps)
+### A private vault for the papers that matter.
 
-**Your documents. Your device. Your keys.**
+*Kura* (蔵) is the Japanese word for a storehouse. Keep your IDs, medical records and certificates in one place,
+encrypted on your device with AES-256 before anything is stored or synced.
 
-[Live Demo](https://vault-id-pearl.vercel.app) · [Report Bug](https://github.com/syedhaamidk/VaultId/issues) · [Request Feature](https://github.com/syedhaamidk/VaultId/issues)
+<br />
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-E8641E?style=for-the-badge&labelColor=3A0F0A)](LICENSE)
+[![React](https://img.shields.io/badge/React-18-F6EBD3?style=for-the-badge&logo=react&logoColor=3A0F0A&labelColor=3A0F0A)](https://react.dev)
+[![Three.js](https://img.shields.io/badge/Three.js-r149-F6EBD3?style=for-the-badge&logo=threedotjs&logoColor=F6EBD3&labelColor=3A0F0A)](https://threejs.org)
+[![PWA](https://img.shields.io/badge/PWA-offline%20ready-F2A65A?style=for-the-badge&labelColor=3A0F0A)](https://web.dev/progressive-web-apps)
+[![Tests](https://img.shields.io/badge/tests-88%20passing-8FD3A8?style=for-the-badge&labelColor=3A0F0A)](#-tests)
+
+[**Live demo**](https://vault-id-pearl.vercel.app) &nbsp;·&nbsp; [Report a bug](https://github.com/syedhaamidk/Kura/issues) &nbsp;·&nbsp; [Request a feature](https://github.com/syedhaamidk/Kura/issues)
+
+<br />
+
+<img src="docs/screenshots/landing-hero.png" alt="Kura landing page: 3D passports, an identity card and a wax seal under the headline “your papers, Kura”" width="100%" />
 
 </div>
 
----
+<br />
 
-## ✨ Features
+## ✦ Why Kura
 
-| Feature | Description |
-|---------|-------------|
-| 🔐 **AES-256-GCM** | Military-grade encryption, keys derived locally with PBKDF2 (600k iterations) |
-| 🧠 **AI Document Scan** | On-device OCR (Tesseract.js) or Groq AI — your choice, your privacy |
-| 🔑 **Zero-Knowledge** | Your documents are encrypted on your device. We never see your plaintext. |
-| 📱 **PWA** | Installable, offline-ready, works like a native app |
-| 🔄 **Cloud Sync** | Optional Supabase sync — only encrypted bytes leave your device |
-| 📋 **Document Versioning** | Every edit is versioned. Restore any previous version. |
-| 🚨 **Emergency Card** | Medical ID with QR code, generated locally — no third-party QR service |
-| 📊 **Audit Log** | Track every unlock, edit, and delete — stored inside your encrypted vault |
-| 🔗 **Secure Sharing** | Encrypted, expiring share links for documents |
-| 🇮🇳 **India-Ready** | Aadhaar (Verhoeff checksum) and PAN validation built in |
+Most document apps ask you to trust a server. Kura doesn't have one to trust. Your passphrase derives a key **in your browser**, your documents are sealed with it, and only ciphertext is ever stored or synced. Lose the passphrase (and your recovery key) and nobody, including us, can open the vault. That is the point.
 
----
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## 🏗️ Architecture
+### 🗄️ Drawers, not folders
 
+Documents live in colour-coded drawers that expand in place. Numbers are masked by default and clear themselves when the vault locks.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔏 A lock you can feel
+
+The wax seal turns as you type your passphrase. On the site, a 3D card seals itself with a stamp so you can see what "encrypted" means.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/screenshots/landing-locked.png" alt="A 3D identity card sealed with a wax stamp" width="49%" />
+<img src="docs/screenshots/vault-dark.png" alt="The vault: colour-coded drawers with an open Medical drawer" width="49%" />
+</div>
+
+<br />
+
+## ✦ Features
+
+| | Feature | What it does |
+|---|---|---|
+| 🔐 | **AES-256-GCM** | Keys derived on-device with PBKDF2-SHA256 (600,000 iterations) and held as non-extractable `CryptoKey`s. |
+| 🧠 | **Two ways to scan** | Read a document with on-device OCR (Tesseract.js), or opt in to Groq AI. You choose each time. |
+| 🗂️ | **Drawers** | Identity, Medical, Financial, Property and Legal, with live counts and expiry status. |
+| ⏰ | **Expiry alerts** | A gooey alerts bubble flags documents that have expired or are close to it. |
+| 🚨 | **Emergency card** | A medical ID with a QR code generated locally. No third-party QR service. |
+| 🕓 | **Version history** | Every edit is kept. Restore any earlier version of a document. |
+| 📜 | **Audit log** | Each unlock, edit and deletion, recorded *inside* your encrypted vault. |
+| 🗝️ | **Recovery key** | Optionally generate a recovery key when you create your passphrase, as a way back in if you forget it. |
+| ☁️ | **Optional sync** | Supabase sync that only ever carries encrypted bytes. Off unless you configure it. |
+| 📱 | **Installable PWA** | Works offline, with safe-area support and 44 px touch targets. |
+| ✅ | **Document validation** | Checksum validation for common ID formats, including Aadhaar (Verhoeff) and PAN. |
+
+<br />
+
+## ✦ How it works
+
+```mermaid
+flowchart LR
+    A["🔑 Passphrase<br/><sub>never leaves the device</sub>"] -->|PBKDF2 · 600k rounds| B["🧩 Key-encryption key"]
+    B -->|unwraps| C["🔐 Vault key<br/><sub>AES-256 · non-extractable</sub>"]
+    C -->|AES-256-GCM| D["📦 Encrypted vault blob"]
+    D --> E[("💾 localStorage<br/><sub>ciphertext only</sub>")]
+    D -.->|optional| F[("☁️ Supabase<br/><sub>ciphertext only</sub>")]
+    G["📄 Documents · images<br/>emergency card"] --> C
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                      Your Device                            │
-│                                                             │
-│  ┌─────────────┐    PBKDF2     ┌──────────────┐            │
-│  │  PIN /      │──────────────►│  KEK         │            │
-│  │  Passphrase │               │  (wraps DEK) │            │
-│  └─────────────┘               └──────┬───────┘            │
-│                                       │                    │
-│                              ┌────────▼────────┐           │
-│                              │  DEK (AES-256)  │           │
-│                              │  unwraps non-   │           │
-│                              │  extractable    │           │
-│                              └────────┬────────┘           │
-│                                       │                    │
-│  ┌─────────────┐    AES-256-GCM    ┌──▼──────────────┐    │
-│  │  Documents  │◄──────────────────│  Encrypted      │    │
-│  │  Images     │                   │  Vault Blob     │    │
-│  │  Emergency  │                   │  {v,rev,slots,  │    │
-│  └─────────────┘                   │   data}         │    │
-│                                    └────────┬────────┘    │
-│                                             │              │
-│  ┌─────────────┐                           │              │
-│  │ localStorage│◄──────────────────────────┘              │
-│  │ (encrypted) │                                          │
-│  └─────────────┘                                          │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              │ (optional sync — encrypted blob only)
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Supabase (optional)                       │
-│                                                             │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  vaults table: { user_id, salt, iv, ciphertext }    │   │
-│  │  RLS: owner-only                                    │   │
-│  │  Server sees ONLY encrypted bytes — never plaintext  │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-```
 
----
+| Layer | Detail | Where it runs |
+|---|---|---|
+| Encryption | AES-256-GCM via the Web Crypto API | Your device |
+| Key derivation | PBKDF2-SHA256, 600,000 iterations | Your device |
+| Key storage | Non-extractable `CryptoKey`, session memory only | Your device |
+| Data at rest | Encrypted blob in `localStorage` | Your device |
+| Cloud sync | Encrypted blob only, owner-only row-level security | Supabase *(optional)* |
+| Scanning | On-device OCR, or Groq AI **if you choose it** | Your device, or Groq |
 
-## 🔒 Security Model
+> [!IMPORTANT]
+> **Be precise about scanning.** On-device OCR never sends an image anywhere. If you choose **Scan with Groq AI**, the unencrypted image is sent to this app's `/api/scan` function, which forwards it to Groq and does not save it. How long Groq keeps it is governed by Groq's own terms. Everything else stays zero-knowledge.
 
-| Layer | What | Where |
-|-------|------|-------|
-| **Encryption** | AES-256-GCM | Client-side (Web Crypto API) |
-| **Key Derivation** | PBKDF2-SHA256, 600k iterations | Client-side |
-| **Key Storage** | Non-extractable CryptoKey | Session memory only |
-| **Data Storage** | Encrypted blob in localStorage | Your device |
-| **Cloud Sync** | Encrypted blob only | Supabase (optional) |
-| **AI Scanning** | On-device (Tesseract.js) or Groq AI | Your choice |
-| **Server Access** | None — zero-knowledge | We cannot decrypt your vault |
+<br />
 
-> **Your documents are encrypted on your device before they are stored or synced. We never see your plaintext — only encrypted bytes.**
+## ✦ Design
 
----
+Kura's look comes from a printed-matter palette (oxblood, orange and cream) with pill shapes, a serif display face and one handwritten accent.
 
-## 🚀 Quick Start
+| | Token | Hex |
+|---|---|---|
+| ![](https://img.shields.io/badge/%20%20%20%20%20-3A0F0A?style=flat-square) | Oxblood | `#3A0F0A` |
+| ![](https://img.shields.io/badge/%20%20%20%20%20-E8641E?style=flat-square) | Orange *(actions)* | `#E8641E` |
+| ![](https://img.shields.io/badge/%20%20%20%20%20-F2A65A?style=flat-square) | Apricot | `#F2A65A` |
+| ![](https://img.shields.io/badge/%20%20%20%20%20-F6EBD3?style=flat-square) | Cream | `#F6EBD3` |
+| ![](https://img.shields.io/badge/%20%20%20%20%20-1560B0?style=flat-square) | Blue *(Medical)* | `#1560B0` |
 
-### Prerequisites
+**Type:** [Young Serif](https://fontsource.org/fonts/young-serif) for display · [Poppins](https://fontsource.org/fonts/poppins) for UI · [Nothing You Could Do](https://fontsource.org/fonts/nothing-you-could-do) for the handwritten accent · [Shippori Mincho](https://fontsource.org/fonts/shippori-mincho) for 蔵. All self-hosted, so the app works offline.
 
-- Node.js 20.19+ or 22.12+
-- npm
+<div align="center">
+<img src="docs/screenshots/vault-light.png" alt="The vault in light mode" width="49%" />
+<img src="docs/screenshots/document-light.png" alt="A document's detail view in light mode, number masked by default" width="49%" />
+</div>
 
-### Install & Run
+<div align="center">
+<br />
+<img src="docs/screenshots/mobile-lock.png" alt="Mobile lock screen with the wax seal" width="24%" />
+<img src="docs/screenshots/mobile-vault.png" alt="Mobile vault with drawers and the floating dock" width="24%" />
+</div>
+
+<br />
+
+## ✦ Quick start
+
+**Requirements:** Node.js `20.19+` or `22.12+`, and npm.
 
 ```bash
-git clone https://github.com/syedhaamidk/VaultId.git
-cd VaultId
+git clone https://github.com/syedhaamidk/Kura.git
+cd Kura
 npm install
-cp .env.example .env    # add GROQ_API_KEY (server-side)
+cp .env.example .env     # add GROQ_API_KEY only if you want AI scanning
 npm run dev
 ```
 
-### Build for Production
-
 ```bash
-npm run build
-npm run preview
+npm run build            # production build into dist/
+npm run preview          # serve the production build locally
+npm test                 # run the test suite
 ```
 
-### Run Tests
+### Configuration
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | For AI scan | **Server-side** key for the `/api/scan` proxy. It has no `VITE_` prefix on purpose, so it never reaches the browser. |
+| `VITE_SUPABASE_URL` | No | Supabase project URL. Enables cloud sync. |
+| `VITE_SUPABASE_ANON_KEY` | No | Supabase anon key. Enables cloud sync. |
+| `VITE_DEMO_MODE` | No | `true` shows a demo PIN hint on the lock screen. Never enable in production. |
+| `GROQ_VISION_MODEL` | No | Override the Groq vision model. |
+| `APP_ORIGIN` | No | Comma-separated origins allowed to call `/api/scan`. |
+
+<br />
+
+## ✦ Project structure
+
+```text
+src/
+├── main.jsx                    entry point, fonts, service worker
+├── App.jsx                     routes: landing ↔ vault ↔ privacy
+├── crypto.js                   AES-256-GCM, PBKDF2, vault format, key wrapping
+├── sync.js · supabaseClient.js optional encrypted sync
+├── pages/
+│   ├── LandingPage.jsx         the site: 3D scene + sample drawers
+│   ├── VaultApp.jsx            vault state and handlers
+│   └── PrivacyPolicy.jsx
+├── kura/
+│   ├── scene.js                Three.js scene (passports, card, wax seal), fully disposable
+│   ├── landing.css             scoped to .kl
+│   └── app.css                 scoped to .kx
+├── components/
+│   ├── kura/KuraShell.jsx      drawers (FLIP), dock, alerts bubble, "More" sheet
+│   ├── vault/                  LockScreen, DocumentModal, Modals
+│   ├── PassphraseSetup.jsx
+│   └── InstallHelpSheet.jsx
+└── utils/                      validation, OCR, install hook, modal focus manager
+
+api/scan.js                     serverless Groq proxy (rate-limited, no storage)
+public/                         manifest, service worker, icons, offline page
+docs/                           README assets
+```
+
+<br />
+
+## ✦ Tests
 
 ```bash
 npm test
 ```
 
----
+**88 tests** across five files cover: encryption round-trips, wrong-key and tamper detection, IV uniqueness, v1 → v2 migration, passphrase change and recovery slots, sync conflict handling, passphrase validation and strength, document-number validation, and the scan proxy.
 
-## 🔧 Configuration
+<br />
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `GROQ_API_KEY` | Yes (for AI scan) | Server-side Groq API key. Never bundled into client. |
-| `VITE_SUPABASE_URL` | No | Supabase project URL (enables cloud sync). |
-| `VITE_SUPABASE_ANON_KEY` | No | Supabase anon key (enables cloud sync). |
-| `VITE_DEMO_MODE` | No | Set to `true` to show demo PIN hint. Default: `false`. |
-| `GROQ_VISION_MODEL` | No | Override the Groq vision model. |
-| `APP_ORIGIN` | No | Comma-separated allowed origins for /api/scan. |
+## ✦ Accessibility
 
----
+- Keyboard-operable end to end, with a skip link, visible focus rings, and focus that moves into dialogs and returns when they close.
+- Colour contrast and landmarks checked with [axe-core](https://github.com/dequelabs/axe-core) across 11 UI states (landing, lock, vault in dark and light, drawers, and each modal) with no violations at the time of writing.
+- Respects `prefers-reduced-motion`. The 3D scene falls back to a still image when WebGL is unavailable or the device is low-powered.
 
-## 📁 Project Structure
+Automated checks catch only part of what matters. Screen-reader testing (VoiceOver, TalkBack) is still welcome.
 
-```
-src/
-├── main.jsx               # Entry point, SW registration
-├── App.jsx                # Route: landing ↔ vault ↔ privacy
-├── crypto.js              # AES-256-GCM, PBKDF2, v2 vault format, key wrapping
-├── sync.js                # Supabase auth + encrypted blob sync + conflict matrix
-├── supabaseClient.js      # Supabase client singleton
-├── data.js                # Constants, demo data, feature cards
-├── utils.jsx              # Badge, TiltCard, DocForm, compressImage
-├── index.css              # Theme tokens, animations, mobile/PWA styles
-├── components/
-│   ├── SideRays.jsx       # WebGL god-ray effect (Three.js)
-│   ├── CardNav.jsx        # GSAP-animated navigation
-│   ├── PassphraseSetup.jsx # Passphrase creation modal
-│   └── vault/
-│       ├── LockScreen.jsx # v1 PIN keypad + v2 passphrase field
-│       ├── Sidebar.jsx    # Navigation, categories, sync, export/import
-│       ├── DocumentCard.jsx # Document grid card
-│       ├── DocumentModal.jsx # Document detail view
-│       └── Modals.jsx     # Add, Emergency, ChangePin, Upgrade, ScanConsent, AuditLog
-├── pages/
-│   ├── LandingPage.jsx    # Marketing site
-│   ├── VaultApp.jsx       # Main vault application
-│   └── PrivacyPolicy.jsx  # Privacy policy page
-├── utils/
-│   ├── passphraseStrength.js  # Shannon entropy strength meter
-│   ├── passphraseValidation.js # Pure validation logic
-│   ├── documentValidation.js   # Aadhaar (Verhoeff) + PAN validation
-│   ├── onDeviceScan.js         # Tesseract.js OCR
-│   ├── useLowEndDevice.js      # Low-end device detection
-│   └── usePwaInstall.js        # PWA install prompt hook
-└── __fixtures__/
-    ├── vault-v1-100k.json  # Frozen v1 test fixture (100k iterations)
-    └── vault-v1-600k.json  # Frozen v1 test fixture (600k iterations)
+<br />
 
-api/
-└── scan.js                # Serverless Groq proxy (authenticated, rate-limited)
+## ✦ Known limitations
 
-public/
-├── manifest.json          # PWA manifest
-├── sw.js                  # Service worker (offline support)
-├── icon.svg               # App icon
-└── offline.html           # Offline fallback page
-```
+- **PIN vaults are weaker.** A 6-digit PIN can be brute-forced by someone who copies your data. The app nudges PIN users to upgrade to a passphrase, which is much stronger.
+- **A forgotten passphrase can't be reset.** The only way back in is the recovery key you can generate when you create the passphrase. Without it, nobody can open the vault. That's the trade-off of zero-knowledge.
+- **Share links aren't in the UI yet.** The encrypted, expiring share-link code exists in `src/crypto.js` (`createShareLink`), but no screen uses it.
+- **Tested in desktop Chromium** and an emulated phone viewport. Real-device and Safari testing are still open.
+- **Service worker cache** is named `kura-v3` in `public/sw.js`. Bump it on every visual release so installed apps drop old assets.
 
----
+<br />
 
-## 🧪 Testing
+## ✦ Contributing
 
-```bash
-npm test          # Run all tests (Vitest)
-```
-
-**74 tests** covering:
-- Crypto round-trip, wrong key, tamper detection, IV uniqueness
-- v1 → v2 migration, changePassphrase, recovery slot, storage failure
-- NFKC equivalence, slot removal, version detection
-- Sync guard, conflict matrix, v1/v2 push/pull
-- Passphrase validation, strength estimation
-- Aadhaar (Verhoeff) and PAN validation
-
----
-
-## 📱 PWA
-
-VaultID is a Progressive Web App:
-
-- **Installable** — "Install App" button appears when supported
-- **Offline-ready** — service worker caches the app shell
-- **Responsive** — mobile bottom nav, safe-area insets, 44×44px touch targets
-- **Reduced motion** — respects `prefers-reduced-motion`
-
----
-
-## 🤝 Contributing
+Contributions are welcome.
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a branch: `git checkout -b feature/your-idea`
+3. Commit your changes and make sure `npm test` passes
+4. Push and open a pull request
 
----
+Please don't commit secrets. `.env` is git-ignored for a reason.
 
-## 📄 License
+<br />
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+## ✦ License
 
----
+Released under the **[MIT License](LICENSE)**. You're free to use, modify and distribute it, including commercially, as long as the copyright notice stays.
 
 <div align="center">
+<br />
 
-**🔐 Your documents. Your device. Your keys.**
-
-Built with [React](https://react.dev) · [Vite](https://vite.dev) · [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
+<sub>蔵 &nbsp;·&nbsp; built with [React](https://react.dev), [Vite](https://vite.dev), [Three.js](https://threejs.org) and the [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)</sub>
 
 </div>

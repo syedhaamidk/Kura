@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { X, Pencil, MoreVertical, Download, Trash2, Copy, Check, AlertCircle } from 'lucide-react';
 import { Badge, fmtDate, docIcon } from '../../utils.jsx';
 import { VAULT_CAT } from '../../data.js';
@@ -9,6 +10,9 @@ export default function DocumentModal({
   doc, img, catColor, onClose, onEdit, onDelete, onCopy, copied,
   onDownloadJPEG, onDownloadPDF, hasImage,
 }) {
+  // Numbers stay masked until asked for. This modal unmounts on close, so a reveal never outlives it.
+  const [show, setShow] = useState(false);
+  const masked = doc.num.length > 4 ? `•••• ${doc.num.slice(-4)}` : '••••';
   const Icon = docIcon(doc.name, doc.cat);
 
   return (
@@ -20,7 +24,7 @@ export default function DocumentModal({
               {img ? <img src={img} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" /> : <Icon size={22} />}
             </div>
             <div>
-              <h3 style={{ margin: '0 0 3px', fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>{doc.name}</h3>
+              <h3 style={{ margin: '0 0 3px', fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>{doc.name}</h3>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--tx3)' }}>{doc.by}</p>
             </div>
           </div>
@@ -52,7 +56,8 @@ export default function DocumentModal({
         <div style={{ marginBottom: 16 }}>
           <div className="lbl" style={{ marginBottom: 7 }}>Document Number</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg2)', borderRadius: 10, padding: '11px 14px', border: '1px solid var(--bd)' }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 14, flex: 1, color: 'var(--tx2)' }}>{doc.num}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, flex: 1, color: 'var(--tx2)' }} aria-live="polite">{show ? doc.num : masked}</span>
+            <button className="abtn abg" style={{ padding: '5px 11px', fontSize: 12 }} aria-label={`${show ? 'Hide' : 'Show'} document number`} onClick={() => setShow((v) => !v)}>{show ? 'Hide' : 'Show'}</button>
             <button className="abtn abg" style={{ padding: '5px 11px', fontSize: 12, gap: 5 }} onClick={(e) => onCopy(e, doc.id, doc.num)}>
               {copied ? <><Check size={12} />Copied</> : <><Copy size={12} />Copy</>}
             </button>

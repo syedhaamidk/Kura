@@ -57,7 +57,7 @@ export default function PassphraseSetup({ onCreate, onCancel, mode = 'create' })
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vaultid-recovery-key.txt';
+    a.download = 'kura-recovery-key.txt';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -97,9 +97,9 @@ export default function PassphraseSetup({ onCreate, onCancel, mode = 'create' })
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: "'Space Grotesk', sans-serif" }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--tx)', fontFamily: 'var(--font-display)' }}>
             {isChange ? 'Change Passphrase' : 'Create Passphrase'}
-          </h3>
+          </h2>
           <button className="abic" aria-label="Close" onClick={onCancel}><span aria-hidden="true">×</span></button>
         </div>
 
@@ -225,7 +225,7 @@ export default function PassphraseSetup({ onCreate, onCancel, mode = 'create' })
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{
                   background: 'var(--bg2)', border: '1px solid var(--bd)', borderRadius: 8,
-                  padding: '10px 12px', fontSize: 12, fontFamily: "'JetBrains Mono', monospace",
+                  padding: '10px 12px', fontSize: 12, fontFamily: 'var(--font-mono)',
                   color: 'var(--tx2)', wordBreak: 'break-all', userSelect: 'all',
                 }}>
                   {recoveryKey}

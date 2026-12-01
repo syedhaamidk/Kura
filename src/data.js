@@ -1,5 +1,5 @@
 /**
- * VaultID — Data constants
+ * Kura — Data constants
  * Pure data — no React imports.
  */
 
@@ -9,12 +9,12 @@ export const DEMO_PIN = '123456';
 
 // ── Document categories ──────────────────────────────────────────────────────
 export const VAULT_CAT = {
-  all:       { label: 'All Documents', color: '#7878A0' },
-  identity:  { label: 'Identity',      color: '#7B6FE8' },
-  medical:   { label: 'Medical',       color: '#10B981' },
-  financial: { label: 'Financial',     color: '#F59E0B' },
-  property:  { label: 'Property',      color: '#3B82F6' },
-  legal:     { label: 'Legal',         color: '#8B5CF6' },
+  all:       { label: 'All Documents', color: '#8A9A9C' },
+  identity:  { label: 'Identity',      color: '#D4A24A' },
+  medical:   { label: 'Medical',       color: '#5FC9A8' },
+  financial: { label: 'Financial',     color: '#E8845A' },
+  property:  { label: 'Property',      color: '#6FA8D6' },
+  legal:     { label: 'Legal',         color: '#B5C27A' },
 };
 
 // ── Demo documents (used on first vault initialisation) ──────────────────────
@@ -53,65 +53,4 @@ export const DEMO_EMERGENCY = {
   donor:       true,
 };
 
-// ── CardNav items ────────────────────────────────────────────────────────────
-export const NAV_ITEMS = [
-  {
-    label: 'Documents', bgColor: '#1A1A30', textColor: '#D0D0FF',
-    links: [
-      { label: 'Identity Cards',  href: '#features' },
-      { label: 'Medical Records', href: '#features' },
-      { label: 'Financial Docs',  href: '#features' },
-    ],
-  },
-  {
-    label: 'Security', bgColor: '#1A0F28', textColor: '#E0D0FF',
-    links: [
-      { label: 'AES-256 Encryption', href: '#security' },
-      { label: 'Emergency Card',     href: '#features' },
-      { label: 'Zero-Knowledge',     href: '#security' },
-    ],
-  },
-  {
-    label: 'Features', bgColor: '#0F1A28', textColor: '#C8E8FF',
-    links: [
-      { label: 'AI Document Scan',   href: '#features' },
-      { label: 'Expiry Tracking',    href: '#features' },
-      { label: 'QR Emergency Card',  href: '#features' },
-    ],
-  },
-];
 
-// ── Landing page feature cards ────────────────────────────────────────────────
-// iconName maps to lucide-react icons imported in LandingPage.jsx
-export const FEATS = [
-  {
-    iconName: 'Shield',   title: 'AES-256-GCM',
-    desc: 'Military-grade encryption with 600k PBKDF2 iterations. Your PIN is the only key — never transmitted.',
-    col: '#7B6FE8', cols: ['#7B6FE8', '#9B8FF8', '#C5BFFF'], glow: '255 230 90',
-  },
-  {
-    iconName: 'Sparkles', title: 'AI Document Scan',
-    desc: 'Upload a PNG, JPG, or WEBP photo. Groq extracts the document type, number, issuer, and expiry automatically.',
-    col: '#C060F0', cols: ['#C060F0', '#D890FF', '#ECC8FF'], glow: '280 80 85',
-  },
-  {
-    iconName: 'Zap',      title: 'Emergency Card + QR',
-    desc: 'One-tap medical ID card with a scannable QR code. First responders get critical info instantly.',
-    col: '#F87171', cols: ['#F87171', '#FFA0A0', '#FFCCCC'], glow: '0 90 80',
-  },
-  {
-    iconName: 'Clock',    title: 'Smart Expiry Alerts',
-    desc: 'Automatic warnings when your license, passport, or insurance is about to expire.',
-    col: '#FBBF24', cols: ['#FBBF24', '#FFD060', '#FFE8A0'], glow: '45 100 80',
-  },
-  {
-    iconName: 'Globe',    title: 'Cross-Device Sync',
-    desc: 'Optional zero-knowledge Supabase sync. The server only ever stores AES ciphertext.',
-    col: '#3B82F6', cols: ['#3B82F6', '#60A5FF', '#A0C8FF'], glow: '215 90 80',
-  },
-  {
-    iconName: 'Lock',     title: 'Zero-Knowledge Arch',
-    desc: 'Your documents are encrypted on your device before they are stored or synced. We never see your plaintext — only encrypted bytes.',
-    col: '#34D399', cols: ['#34D399', '#60EEB8', '#A0FFD8'], glow: '160 70 75',
-  },
-];

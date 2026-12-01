@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "VaultID - Encrypted Document Vault",
-  "short_name": "VaultID",
-  "description": "Military-grade AES-256 encrypted document vault. Your IDs and records, encrypted on-device.",
+  "name": "Kura - Private Document Vault",
+  "short_name": "Kura",
+  "description": "Your papers, kept in a private vault. Encrypted on-device with AES-256-GCM.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#07070F",
-  "theme_color": "#7B6FE8",
+  "background_color": "#3A0F0A",
+  "theme_color": "#3A0F0A",
   "categories": ["security", "productivity", "utilities"],
   "icons": [
     {
