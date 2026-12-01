@@ -1,4 +1,4 @@
-# VaultID — Security & Code Audit
+# Kura — Security & Code Audit
 
 **Auditor:** Senior security engineer / cryptography reviewer
 **Date:** 2026-09-29

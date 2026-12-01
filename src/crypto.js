@@ -1,5 +1,5 @@
 /**
- * VaultID — Crypto Module
+ * Kura — Crypto Module
  *
  * Security model:
  *   PIN  ──►  PBKDF2 (600 000 iter, SHA-256, random salt)  ──►  AES-256-GCM key
@@ -346,8 +346,8 @@ export async function registerWebAuthn() {
     const credential = await navigator.credentials.create({
       publicKey: {
         challenge,
-        rp: { name: 'VaultID' },
-        user: { id: userId, name: 'vaultid-user', displayName: 'VaultID User' },
+        rp: { name: 'Kura' },
+        user: { id: userId, name: 'kura-user', displayName: 'Kura User' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { userVerification: 'preferred' },
         extensions: {
@@ -718,7 +718,7 @@ export async function saveVault(docs, imgs, key, emergency = {}, kdfIterations =
       updatedAt,
     };
   } catch (e) {
-    console.warn('[VaultID] Save failed:', e);
+    console.warn('[Kura] Save failed:', e);
     return { ok: false, reason: e?.message || 'ENCRYPTION_FAILED' };
   }
 }

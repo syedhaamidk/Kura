@@ -11,21 +11,21 @@ DigiLocker is the Indian government's digital document platform (under MeitY). I
 
 ### Option A: DigiLocker API integration (full)
 - Register as a DigiLocker partner (requires business verification, MeitY approval).
-- Use the DigiLocker OAuth + document API to pull verified documents directly into VaultID.
+- Use the DigiLocker OAuth + document API to pull verified documents directly into Kura.
 - **Pros:** Documents are pre-verified by the issuer; no scanning needed.
 - **Cons:** Requires government partnership, lengthy approval, ongoing compliance.
 - **Effort:** L (months, not weeks — depends on approval).
 
 ### Option B: Aadhaar eKYC / DigiLocker QR (lightweight)
 - Use the DigiLocker QR code on physical documents to verify authenticity.
-- Scan the QR with VaultID to confirm the document is genuine.
+- Scan the QR with Kura to confirm the document is genuine.
 - **Pros:** No partnership required; uses the QR already on most documents.
 - **Cons:** Only verifies, doesn't import the document.
 - **Effort:** S (QR parsing + verification API call).
 
 ### Option C: Manual import with verification (pragmatic)
 - User uploads a photo of their DigiLocker document.
-- VaultID extracts the fields (via Groq or on-device OCR).
+- Kura extracts the fields (via Groq or on-device OCR).
 - User manually confirms the document is from DigiLocker.
 - **Pros:** No partnership, works today.
 - **Cons:** Not automated; user must manually verify.

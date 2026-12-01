@@ -1,4 +1,6 @@
-const CACHE_NAME = 'vaultid-v2';
+// Bump on every visual release: activate() deletes all other caches, so installed
+// PWAs drop the old icons/manifest instead of serving them cache-first forever.
+const CACHE_NAME = 'kura-v3';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -6,6 +8,8 @@ const urlsToCache = [
   '/icon.svg',
   '/icon-192.png',
   '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
   '/offline.html',
 ];
 

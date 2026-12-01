@@ -1,249 +1,146 @@
-import { lazy, Suspense, useState } from 'react';
-import { Shield, Sparkles, Zap, Clock, Globe, Lock, ShieldCheck, Download } from 'lucide-react';
-import CardNav from '../components/CardNav.jsx';
-import { Button, Card, Badge, TiltCard, Reveal } from '@chomuiro/saisei/react';
-import { useLowEndDevice } from '../utils/useLowEndDevice.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Download } from 'lucide-react';
 import { usePwaInstall } from '../utils/usePwaInstall.js';
+import { useLowEndDevice } from '../utils/useLowEndDevice.js';
 import InstallHelpSheet from '../components/InstallHelpSheet.jsx';
+import '../kura/landing.css';
+import '../kura/app.css'; // drawers on this page reuse the app's styles
 
-const SideRays = lazy(() => import('../components/SideRays.jsx'));
-import { NAV_ITEMS, FEATS } from '../data.js';
+const DRAWERS = [
+  { k: 'Identity', bg: '#E8641E', fg: '#240804', docs: [['Identity card', 'Sample registry', 'Valid until 2031', '5678'], ['Passport', 'Sample passport office', 'Expires in 3 months', '4521']] },
+  { k: 'Medical', bg: '#1560B0', fg: '#ffffff', docs: [['Blood test report', 'Sample diagnostics', 'No expiry', '0042']] },
+  { k: 'Education', bg: '#F2A65A', fg: '#240804', docs: [['Degree certificate', 'Sample university', 'No expiry', '9917']] },
+];
 
-// Map iconName strings from data.js → lucide-react components
-const ICON_MAP = { Shield, Sparkles, Zap, Clock, Globe, Lock };
-
-// Logo element passed to CardNav
-const NavLogo = (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <div style={{
-      width: 26, height: 26, borderRadius: 8,
-      background: 'linear-gradient(135deg,#7B6FE8,#C060F0)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-    }}>
-      <ShieldCheck size={15} color="#fff" />
-    </div>
-    <span style={{
-      fontWeight: 700, fontSize: 15, color: '#EEEEFF',
-      fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '-.3px',
-    }}>
-      VaultID
-    </span>
-  </div>
-);
-
-export default function LandingPage({ onEnterVault, onPrivacy }) {
-  const isLowEnd = useLowEndDevice();
-  const { canInstall, installed, platform, promptInstall } = usePwaInstall();
-  const [helpOpen, setHelpOpen] = useState(false);
-  // Native prompt when Chromium offers one; otherwise step-by-step
-  // instructions matched to the user's platform (iOS, Android, desktop).
-  const showInstall = !installed;
-  const onInstallClick = () => {
-    if (canInstall) promptInstall();
-    else setHelpOpen(true);
-  };
-
+/** The vault screen, as drawers. Same markup and FLIP motion as the real app; all data is sample. */
+function SampleDrawers() {
+  const [open, setOpen] = useState(null);
+  const grid = useRef(null); const before = useRef(null);
+  useLayoutEffect(() => {
+    const b = before.current; if (!b) return; before.current = null;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    [...grid.current.children].forEach((e) => {
+      const f = b.get(e); if (!f) return; const l = e.getBoundingClientRect();
+      e.animate([{ transform: `translate(${f.left - l.left}px,${f.top - l.top}px)`, width: `${f.width}px`, height: `${f.height}px` }, { transform: 'none', width: `${l.width}px`, height: `${l.height}px` }], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
+    });
+  }, [open]);
+  const toggle = (k) => { before.current = new Map([...grid.current.children].map((e) => [e, e.getBoundingClientRect()])); setOpen((c) => (c === k ? null : k)); };
   return (
-    <div className="site" style={{ minHeight: '100vh' }}>
-
-      {/* ── Navigation (custom GSAP nav — kept, Saisei has no animated nav) ─── */}
-      <CardNav
-        logo={NavLogo}
-        items={NAV_ITEMS}
-        onCTA={onEnterVault}
-        ease="power3.out"
-      />
-
-      {/* ── Hero (WebGL backdrop, CSS fallback for low-end devices) ────────── */}
-      <section className="hero">
-        {isLowEnd ? (
-          <div style={{
-            position: 'absolute', inset: 0, pointerEvents: 'none',
-            background: 'radial-gradient(ellipse at top right, rgba(123,111,232,.25) 0%, transparent 60%), radial-gradient(ellipse at bottom left, rgba(59,130,246,.15) 0%, transparent 60%)',
-          }} />
-        ) : (
-          <Suspense fallback={null}>
-            {/* Primary god-ray (top-right, purple/indigo) */}
-            <SideRays
-              rayColor1="#7B6FE8" rayColor2="#C060F0"
-              intensity={2.4} spread={2.4} opacity={0.85}
-              origin="top-right"
-            />
-            {/* Secondary accent ray (bottom-left, teal) */}
-            <SideRays
-              rayColor1="#3B82F6" rayColor2="#34D399"
-              intensity={1.4} spread={1.8} opacity={0.4}
-              origin="bottom-left"
-            />
-          </Suspense>
-        )}
-
-        <div className="hero-content">
-          <Badge tone="accent"><Shield size={12} /> AES-256-GCM · Zero-Knowledge · On-Device AI</Badge>
-
-          <h1>
-            Store every document.<br />
-            <span className="gtext">Encrypted. Instant.</span>
-          </h1>
-
-          <p>
-            Your Aadhar, passport, medical records, and insurance — encrypted on
-            your device with AES-256-GCM. We never see your plaintext. Your data
-            stays yours.
-          </p>
-
-          <div className="hero-btns">
-            <Button variant="primary" onClick={onEnterVault}>
-              Open Your Vault →
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => document.querySelector('.feat-section')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              See How It Works
-            </Button>
-            {showInstall && (
-              <Button
-                variant="ghost"
-                onClick={onInstallClick}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              >
-                <Download size={14} />Install App
-              </Button>
-            )}
+    <div className="kx sampled">
+      <div id="grid" ref={grid}>
+        {DRAWERS.map(({ k, bg, fg, docs }) => (
+          <div key={k} role="group" aria-label={`${k} drawer`} className={`cat${open === k ? ' open' : ''}`} style={{ background: bg, color: fg }}>
+            <div className="peek">{docs.map((d, i) => <i key={d[0]} style={{ '--n': i }} />)}</div>
+            <div className="face"><div><h2>{k}</h2><div>{docs.length} {docs.length === 1 ? 'document' : 'documents'}</div></div><div>Sample drawer</div></div>
+            <button type="button" className="hit" aria-expanded={open === k} aria-label={`${k}, ${docs.length} sample documents`} onClick={() => toggle(k)} />
+            <div className="docs">
+              {docs.map(([n, by, tag, last]) => (
+                <article className="doc" key={n}>
+                  <span className="tag">{tag}</span>
+                  <div><h3>{n}</h3><small>{by}</small></div>
+                  <div className="num"><span>•••• {last}</span><span style={{ fontWeight: 400, fontSize: 12 }}>Sample</span></div>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-      <InstallHelpSheet open={helpOpen} platform={platform} onClose={() => setHelpOpen(false)} />
-
-      {/* ── Stats bar ───────────────────────────────────────────────────────── */}
-      <div className="stat-bar" id="security">
-        {[
-          { Ic: Shield,   t: 'AES-256-GCM Encryption'   },
-          { Ic: Lock,     t: 'PBKDF2 · 600k Iterations' },
-          { Ic: Zap,      t: 'Zero-Knowledge Arch'       },
-          { Ic: Sparkles, t: 'AI Document Scanning'      },
-        ].map(({ Ic, t }) => (
-          <Badge key={t}><Ic size={12} /> {t}</Badge>
         ))}
       </div>
+    </div>
+  );
+}
 
-      {/* ── Features ────────────────────────────────────────────────────────── */}
-      <div className="feat-section" id="features">
-        <div style={{ textAlign: 'center', marginBottom: 56 }}>
-          <span className="sheet-label" style={{ textAlign: 'center' }}>Why VaultID</span>
-          <h2 className="section-title">
-            Everything you need.<br />
-            <span className="gtext">Nothing you don't.</span>
-          </h2>
-          <p className="section-sub" style={{ maxWidth: 540, margin: '16px auto 0', textAlign: 'center' }}>
-            Built for people who take their documents seriously — with the
-            security of a password manager and the simplicity of a notes app.
-          </p>
-        </div>
+export default function LandingPage({ onEnterVault, onPrivacy }) {
+  const root = useRef(null);
+  const grain = useRef(null);
+  const lowEnd = useLowEndDevice();
+  const [no3d, setNo3d] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { canInstall, installed, platform, promptInstall } = usePwaInstall();
+  const onInstall = () => (canInstall ? promptInstall() : setHelpOpen(true));
 
-        <div className="feat-grid">
-          {FEATS.map(({ iconName, title, desc, col }, i) => {
-            const Ic = ICON_MAP[iconName] ?? Shield;
-            return (
-              <Reveal key={title} delay={i * 80}>
-                <TiltCard max={6}>
-                  <Card tag={`// FEAT-0${i + 1}`} title={title} corners>
-                    <div className="avatar" style={{
-                      width: 44, height: 44, background: `${col}18`,
-                      borderColor: `${col}55`, color: col, marginBottom: 18,
-                    }}>
-                      <Ic size={22} />
-                    </div>
-                    <p className="text-soft text-sm" style={{ margin: 0 }}>{desc}</p>
-                  </Card>
-                </TiltCard>
-              </Reveal>
-            );
-          })}
-        </div>
-      </div>
+  // film grain (static noise texture)
+  useEffect(() => {
+    const g = grain.current; if (!g) return;
+    const c = g.getContext('2d'); g.width = g.height = 256;
+    const d = c.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; }
+    c.putImageData(d, 0, 0);
+  }, []);
 
-      {/* ── How it works ────────────────────────────────────────────────────── */}
-      <div className="how-section" id="how-it-works">
-        <div className="how-inner">
-          <span className="sheet-label">How It Works</span>
-          <h2 className="section-title">
-            Three steps to a<br />
-            <span className="gtext">secure vault.</span>
-          </h2>
-          <div className="how-steps">
-            {[
-              { n: '01', t: 'Set your PIN',        d: 'Your PIN drives PBKDF2 to derive an AES-256 key. It never leaves your device — not even in memory after you lock.',          col: '#7B6FE8' },
-              { n: '02', t: 'Add documents',       d: "Upload a photo — scan on-device (your image never leaves this device) or with Groq AI for faster, more accurate extraction.", col: '#C060F0' },
-              { n: '03', t: 'Access anywhere',     d: 'Encrypted vault loads on any device. Optionally sync via Supabase — zero-knowledge, because the server only sees ciphertext.', col: '#34D399' },
-            ].map(({ n, t, d, col }, i) => (
-              <Reveal key={n} delay={i * 100}>
-                <div className="how-step">
-                  <div className="how-num" style={{ color: `${col}40` }}>{n}</div>
-                  <h4>{t}</h4>
-                  <p>{d}</p>
-                </div>
-              </Reveal>
-            ))}
+  // 3D scene: loaded on demand, fully disposed on unmount
+  useEffect(() => {
+    if (lowEnd) { setNo3d(true); return undefined; }
+    let stop = null; let cancelled = false;
+    import('../kura/scene.js').then(({ default: start }) => {
+      if (cancelled) return;
+      stop = start(root.current);
+      if (!stop) setNo3d(true);
+    }).catch(() => setNo3d(true));
+    return () => { cancelled = true; if (stop) stop(); };
+  }, [lowEnd]);
+
+  return (
+    <div className={`kl${no3d ? ' no3d' : ''}`} ref={root} data-s="0">
+      <div id="bg" /><div id="sun" />
+      <canvas id="grain" ref={grain} aria-hidden="true" />
+      <header>
+        <span className="mark">Kura <small lang="ja">蔵</small></span>
+        <button className="btn" type="button" onClick={onEnterVault}>Open your vault</button>
+      </header>
+      <main id="main-content" tabIndex={-1}>
+        <canvas id="stage" aria-label="3D sample passport, identity card, certificate and Kura wax seal" role="img" />
+        <section data-scene="0">
+          <h1 className="enter"><span className="script">your papers,</span><span className="big">Kura</span></h1>
+          {no3d && <div className="seal-still" lang="ja" aria-hidden="true">蔵</div>}
+          <div className="foot">
+            <p>Kura means storehouse. Keep IDs, medical records and certificates in one private vault, protected with AES-256 encryption.</p>
+            <div className="row">
+              <button className="btn solid" type="button" onClick={onEnterVault}>Open your vault</button>
+              <a className="btn" href="#lock">Try the lock</a>
+              {!installed && <button className="btn" type="button" onClick={onInstall}><Download size={16} style={{ marginRight: 8 }} />Install app</button>}
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ── CTA ─────────────────────────────────────────────────────────────── */}
-      <div className="cta-section">
-        <Reveal>
-          <div className="cta-icon gbg">
-            <ShieldCheck size={30} color="#fff" />
+        <section data-scene="1" id="lock">
+          <h2 className="enter"><span className="script">lock it and</span><span className="big">Hidden</span></h2>
+          <div className="foot">
+            <p><span id="lockState" aria-live="polite">The card is unlocked. This is a visual demonstration with made-up data.</span></p>
+            <div className="row"><button className="btn solid" id="lockBtn" type="button">Lock the card</button></div>
           </div>
-          <h2>
-            Ready to secure your<br />
-            <span className="gtext">documents?</span>
-          </h2>
-          <p>
-            Start today — it's free, local-first, and takes under a minute to set up.
-          </p>
-          <Button variant="primary" onClick={onEnterVault}>
-            Open Your Vault — It's Free →
-          </Button>
-        </Reveal>
-      </div>
+        </section>
 
-      {/* ── Footer ──────────────────────────────────────────────────────────── */}
-      <footer className="site-footer">
-        <div className="footer-logo">
-          <div className="footer-logo-icon gbg">
-            <ShieldCheck size={13} color="#fff" />
+        <section data-scene="2">
+          <h2 className="enter"><span className="script">each in its own</span><span className="big">Shape</span></h2>
+          <div className="foot">
+            <p>Passports, cards and certificates look like themselves, so you find the right one at a glance.</p>
+            <div className="row">
+              {['Passport', 'Card', 'Certificate'].map((n, i) => (
+                <button key={n} className="btn" type="button" data-doc={i} aria-pressed={i === 0}>{n}</button>
+              ))}
+            </div>
           </div>
-          <span style={{ fontWeight: 700, fontSize: 14, color: '#EEEEFF', fontFamily: "'Space Grotesk', sans-serif" }}>
-            VaultID
-          </span>
-        </div>
-        <p>AES-256-GCM encrypted · Zero-knowledge · Privacy by design</p>
-        <p style={{ fontSize: 12, color: '#AAAACC', maxWidth: 480, margin: '8px auto 0', lineHeight: 1.6 }}>
-          Your documents are encrypted on your device before they are stored or synced.
-          We never see your plaintext — only encrypted bytes. Your PIN or passphrase
-          never leaves your device. Prefer full privacy? Scan on-device and your
-          images never leave this device either.
-        </p>
-        <p>
-          <Badge>Built with Saisei</Badge>
-        </p>
-        <p style={{ marginTop: 8, color: '#252540' }}>
-          © 2026 VaultID · Your data stays yours.
-        </p>
-        {onPrivacy && (
-          <p style={{ marginTop: 4 }}>
-            <button
-              type="button"
-              onClick={onPrivacy}
-              style={{ background: 'none', border: 'none', color: '#7B6FE8', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}
-            >
-              Privacy Policy
-            </button>
-          </p>
-        )}
+        </section>
+
+        <section data-scene="3">
+          <h2><span className="script">all in one</span><span className="big">Place</span></h2>
+          <div className="screen"><SampleDrawers /></div>
+          <div className="foot"><p>Open a drawer. This is how your vault looks, with made-up documents.</p><div className="row" /></div>
+        </section>
+
+        <section data-scene="4">
+          <h2 className="enter"><span className="script">close the</span><span className="big">Kura</span></h2>
+          <div className="foot">
+            <p>Add your first document and keep it where you can reach it.</p>
+            <div className="row"><button className="btn solid" type="button" onClick={onEnterVault}>Open your vault</button></div>
+          </div>
+        </section>
+      </main>
+      <footer>
+        All documents shown are samples.
+        {onPrivacy && <> · <button type="button" className="btn-link" onClick={onPrivacy}>Privacy policy</button></>}
       </footer>
+      <InstallHelpSheet open={helpOpen} platform={platform} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

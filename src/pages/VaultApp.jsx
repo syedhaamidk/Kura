@@ -13,9 +13,8 @@ import { syncVault, getCurrentUser, onAuthChange, signInWithGoogle, signOut, pul
 import { supabase, supabaseEnabled } from '../supabaseClient.js';
 import PassphraseSetup from '../components/PassphraseSetup.jsx';
 import { scanOnDevice } from '../utils/onDeviceScan.js';
+import KuraShell from '../components/kura/KuraShell.jsx';
 import LockScreen from '../components/vault/LockScreen.jsx';
-import Sidebar from '../components/vault/Sidebar.jsx';
-import DocumentCard from '../components/vault/DocumentCard.jsx';
 import DocumentModal from '../components/vault/DocumentModal.jsx';
 import { AddDocumentModal, EmergencyModal, ChangePinModal, UpgradePrompt, ScanConsent, AuditLogModal } from '../components/vault/Modals.jsx';
 import InstallHelpSheet from '../components/InstallHelpSheet.jsx';
@@ -879,7 +878,7 @@ export default function VaultApp({ onBack }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `vaultid-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `kura-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1103,7 +1102,7 @@ export default function VaultApp({ onBack }) {
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'VaultID Emergency Card', text });
+        await navigator.share({ title: 'Kura Emergency Card', text });
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
         showToast('Emergency card copied to clipboard');
@@ -1212,19 +1211,20 @@ export default function VaultApp({ onBack }) {
   // MAIN APP
   // ═══════════════════════════════════════════════════════════════════════════
   return (
-    <div className="app" data-t={theme} style={{ height: '100vh', display: 'flex', overflow: 'hidden', background: 'var(--bg)', color: 'var(--tx)' }} id="main-content">
+    <div className="app" data-t={theme} style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--tx)' }}>
 
-      <Sidebar
-        sbCollapsed={sbCollapsed}
-        setSbCollapsed={setSbCollapsed}
-        cat={cat}
-        setCat={(k) => { setCat(k); if (sidebarOpen) setSidebarOpen(false); }}
+      <KuraShell
         docs={docs}
-        onEmergency={() => { openEmergency(); if (sidebarOpen) setSidebarOpen(false); }}
-        onAlerts={() => setNotifOpen((o) => !o)}
-        notifOpen={notifOpen}
+        q={q}
+        setQ={setQ}
+        stats={stats}
         notifs={notifs}
-        onPinChange={() => {
+        cpId={cpId}
+        onOpenDoc={(d) => { setDocView(d); setKebabOpen(false); }}
+        onCopy={copyNum}
+        onAdd={openAdd}
+        onEmergency={openEmergency}
+        onChangeSecret={() => {
           if (vaultVersion === 'v2') { setPassphraseSetupMode('change'); setShowPassphraseSetup(true); }
           else openPinModal();
         }}
@@ -1233,16 +1233,18 @@ export default function VaultApp({ onBack }) {
         onAuditLog={() => setShowAuditLog(true)}
         onLock={lockVault}
         onBack={onBack}
+        onInstall={onInstallClick}
+        showInstall={showInstall}
+        vaultVersion={vaultVersion}
         user={user}
+        supabaseEnabled={supabaseEnabled}
         authBusy={authBusy}
-        onGoogleSignIn={handleGoogleSignIn}
-        onSignOut={handleSignOut}
         syncing={syncing}
         syncErr={syncErr}
-        supabaseEnabled={supabaseEnabled}
-        vaultVersion={vaultVersion}
-        isDrawer={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        onGoogleSignIn={handleGoogleSignIn}
+        onSignOut={handleSignOut}
+        onUpgrade={handleUpgrade}
+        setDark={setDark}
       />
       <input
         id="import-file-input"
@@ -1251,170 +1253,12 @@ export default function VaultApp({ onBack }) {
         style={{ display: 'none' }}
         onChange={(e) => { if (e.target.files[0]) importVault(e.target.files[0]); e.target.value = ''; }}
       />
-
-      {/* ── MAIN COLUMN ── */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-
-        {/* Topbar */}
-        <div className="vtopbar" style={{ padding: '12px 24px', borderBottom: '1px solid var(--bd)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--gl)', backdropFilter: 'blur(20px)', flexShrink: 0, gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-            {/* Mobile hamburger — opens the sidebar as a drawer (CSS controls visibility) */}
-            <button
-              className="abic sb-hamburger"
-              aria-label="Open menu"
-              onClick={() => setSidebarOpen(true)}
-              style={{ border: '1px solid var(--bd)' }}
-            >
-              <MoreVertical size={15} />
-            </button>
-            <div style={{ minWidth: 0, flex: '1 1 auto', overflow: 'hidden' }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-.4px', fontFamily: "'Space Grotesk', sans-serif", color: 'var(--tx)' }}>
-                {VAULT_CAT[cat].label}
-              </h2>
-              <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--tx3)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                {filtered.length} doc{filtered.length !== 1 ? 's' : ''}
-                <span className="sbadge topbar-aes" style={{ fontSize: 10, padding: '1px 7px' }}><Shield size={9} />AES-256</span>
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
-            <div className="srch top-s">
-              <Search size={14} />
-              <input placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search documents" />
-            </div>
-            {/* Mobile search toggle (expands a full-width row below) */}
-            <button className="abic m-only" aria-label="Search documents" aria-expanded={mobileSearch} onClick={() => setMobileSearch((s) => !s)} style={{ border: '1px solid var(--bd)' }}>
-              <Search size={15} />
-            </button>
-            {/* Mobile alerts bell with unread count */}
-            <button className="abic m-only" aria-label={`Alerts${notifs.length ? `, ${notifs.length} unread` : ''}`} onClick={() => setNotifOpen((o) => !o)} style={{ border: '1px solid var(--bd)', position: 'relative' }}>
-              <Bell size={15} />
-              {notifs.length > 0 && (
-                <span style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, background: 'var(--re)', color: '#fff', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>
-                  {notifs.length > 9 ? '9+' : notifs.length}
-                </span>
-              )}
-            </button>
-            <button className="abic" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDark((d) => !d)} style={{ border: '1px solid var(--bd)' }}>
-              {dark ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-            {showInstall && (
-              <button className="abic" aria-label="Install app" onClick={onInstallClick} style={{ border: '1px solid var(--bd)' }}>
-                <Smartphone size={15} />
-              </button>
-            )}
-            <InstallHelpSheet open={helpOpen} platform={platform} onClose={() => setHelpOpen(false)} />
-            <button className="abtn abp" onClick={openAdd} style={{ fontSize: 13, padding: '7px 14px' }}>
-              <Plus size={14} />Add
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile expanding search row */}
-        <div className={`m-search-row${mobileSearch ? ' open' : ''}`}>
-          <div className="srch">
-            <Search size={14} />
-            <input
-              placeholder="Search documents…" value={q}
-              onChange={(e) => setQ(e.target.value)} aria-label="Search documents"
-              onKeyDown={(e) => { if (e.key === 'Escape') { setQ(''); setMobileSearch(false); } }}
-            />
-            {q && (
-              <button className="abic" aria-label="Clear search" onClick={() => setQ('')} style={{ border: 'none' }}>
-                <X size={14} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="c-area" style={{ flex: 1, padding: 24, overflowY: 'auto' }}>
-
-          {/* Stats */}
-          {cat === 'all' && (
-            <div style={{ display: 'flex', gap: 14, marginBottom: 24, flexWrap: 'wrap' }}>
-              {[
-                { l: 'Total Documents', v: stats.total,   cl: 'var(--tx)',  b: 'var(--glb)' },
-                { l: 'Expiring Soon',   v: stats.soon,    cl: 'var(--am)',  b: stats.soon    ? 'var(--am)' : 'var(--glb)' },
-                { l: 'Expired',         v: stats.expired, cl: 'var(--re)',  b: stats.expired ? 'var(--re)' : 'var(--glb)' },
-                { l: 'Encrypted',       v: 'On',          cl: 'var(--gr)',  b: 'var(--gr)'  },
-              ].map((s) => (
-                <div key={s.l} className="stc" style={{ borderColor: s.b }}>
-                  <div style={{ fontSize: 26, fontWeight: 700, color: s.cl, marginBottom: 5, fontFamily: "'Space Grotesk', sans-serif" }}>{s.v}</div>
-                  <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx3)' }}>{s.l}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Alerts panel */}
-          {notifOpen && notifs.length > 0 && (
-            <div className="fa" style={{ background: 'var(--sur2)', border: '1px solid var(--bd)', borderRadius: 14, padding: 16, marginBottom: 20 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <span style={{ fontWeight: 600, fontSize: 14 }}>⚠️ {notifs.length} Alert{notifs.length > 1 ? 's' : ''}</span>
-                <button className="abic" aria-label="Close alerts" onClick={() => setNotifOpen(false)}><X size={14} /></button>
-              </div>
-              {notifs.map((n, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: i < notifs.length - 1 ? '1px solid var(--bd)' : undefined }}>
-                  {n.type === 'err'
-                    ? <AlertCircle size={14} style={{ color: 'var(--re)', flexShrink: 0 }} />
-                    : <Clock size={14} style={{ color: 'var(--am)', flexShrink: 0 }} />}
-                  <span style={{ fontSize: 13, color: 'var(--tx2)' }}>{n.msg}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Document grid */}
-          {filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '80px 20px', color: 'var(--tx3)' }}>
-              <ShieldCheck size={40} style={{ marginBottom: 14, opacity: 0.25 }} />
-              <p style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: 'var(--tx2)' }}>Vault is empty</p>
-              <p style={{ margin: '0 0 18px', fontSize: 13 }}>{q ? 'No results — try a different search' : 'Add your first document'}</p>
-              {!q && <button className="abtn abp" onClick={openAdd}><Plus size={14} />Add Document</button>}
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(256px, 1fr))', gap: 16 }}>
-              {filtered.map((doc) => {
-                const DI  = docIcon(doc.name, doc.cat);
-                const cc  = VAULT_CAT[doc.cat]?.color ?? '#7B6FE8';
-                const has = !!imgs[doc.id];
-                return (
-                  <DocumentCard
-                    key={doc.id}
-                    doc={doc}
-                    img={has ? imgs[doc.id] : null}
-                    catColor={cc}
-                    icon={DI}
-                    onOpen={() => { setDocView(doc); setKebabOpen(false); }}
-                    onCopy={copyNum}
-                    copied={cpId === doc.id}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile bottom nav — all categories, scrolls on narrow screens */}
-      <div className="mob-nav" role="tablist" aria-label="Document categories">
-        {Object.entries(VAULT_CAT).map(([k, m]) => {
-          const Ic = CAT_ICONS[k] ?? FolderOpen;
-          const active = cat === k;
-          return (
-            <button key={k} type="button" role="tab" aria-selected={active} onClick={() => setCat(k)} aria-label={m.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: 'pointer', color: active ? 'var(--act)' : 'var(--tx3)', background: 'transparent', border: 0 }}>
-              <Ic size={22} />
-              <span style={{ fontSize: 9.5, fontWeight: active ? 700 : 500 }}>{m.label.split(' ')[0]}</span>
-            </button>
-          );
-        })}
-      </div>
+      <InstallHelpSheet open={helpOpen} platform={platform} onClose={() => setHelpOpen(false)} />
 
       {/* ═══ DOCUMENT DETAIL MODAL ═══ */}
       {docView && (() => {
         const DI  = docIcon(docView.name, docView.cat);
-        const cc  = VAULT_CAT[docView.cat]?.color ?? '#7B6FE8';
+        const cc  = VAULT_CAT[docView.cat]?.color ?? '#D4A24A';
         const has = !!imgs[docView.id];
         return (
           <DocumentModal

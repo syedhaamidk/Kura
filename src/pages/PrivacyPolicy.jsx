@@ -12,7 +12,7 @@ export default function PrivacyPolicy({ onBack }) {
           ← Back
         </button>
 
-        <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8, fontFamily: 'var(--font-display)' }}>
           Privacy Policy
         </h1>
         <p style={{ color: 'var(--tx3)', fontSize: 13, marginBottom: 40 }}>
@@ -54,7 +54,7 @@ export default function PrivacyPolicy({ onBack }) {
           </p>
           <ul style={{ color: 'var(--tx2)', lineHeight: 1.7, fontSize: 14, paddingLeft: 20, marginTop: 8 }}>
             <li><strong>Scan on-device (recommended):</strong> Your image is processed locally in your browser using Tesseract.js OCR. The image never leaves your device.</li>
-            <li><strong>Scan with Groq AI:</strong> Your image is sent to Groq's servers for processing. Groq processes the image to extract document fields but does not store it long-term.</li>
+            <li><strong>Scan with Groq AI:</strong> Your image is sent unencrypted to our server, which forwards it to Groq, a third-party AI provider, to read the document fields. Our server does not save the image. How long Groq keeps it is set by Groq's own terms, so use on-device scanning for documents you do not want to leave your device.</li>
           </ul>
         </section>
 
@@ -64,9 +64,9 @@ export default function PrivacyPolicy({ onBack }) {
             What We Never Do
           </h2>
           <ul style={{ color: 'var(--tx2)', lineHeight: 1.7, fontSize: 14, paddingLeft: 20 }}>
-            <li>We never see your plaintext documents, images, or emergency details.</li>
+            <li>We never see your plaintext documents, images, or emergency details, except an image you choose to scan with Groq AI (see above).</li>
             <li>We never see your PIN or passphrase.</li>
-            <li>We never sell or share your data with third parties.</li>
+            <li>We never sell your data. The only third party that can receive anything is Groq, and only when you choose to scan with Groq AI.</li>
             <li>We never access your vault — we technically cannot.</li>
           </ul>
         </section>

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * VaultID — crypto.js unit tests
+ * Kura — crypto.js unit tests
  *
  * Uses the real Web Crypto API (globalThis.crypto in Node 20+) and an
  * in-memory localStorage stub. No mocks for crypto — the point is to prove

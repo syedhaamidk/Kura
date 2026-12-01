@@ -1,5 +1,5 @@
 /**
- * VaultID — Supabase client
+ * Kura — Supabase client
  *
  * Used ONLY for:
  *   1. Identity (Google OAuth via Supabase Auth)
@@ -24,7 +24,7 @@ function normalizeSupabaseUrl(raw) {
   const trimmed = (raw || '').trim().replace(/\/+$/, '');
   const clean = trimmed.replace(/\/rest\/v1$/, '').replace(/\/rest$/, '');
   if (clean && clean !== trimmed) {
-    console.warn('[VaultID] VITE_SUPABASE_URL had a path suffix — using ' + clean);
+    console.warn('[Kura] VITE_SUPABASE_URL had a path suffix — using ' + clean);
   }
   return clean;
 }

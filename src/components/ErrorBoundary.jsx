@@ -20,7 +20,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     // Keep it visible in prod consoles for bug reports.
-    console.error('[VaultID] Uncaught render error:', error, info?.componentStack);
+    console.error('[Kura] Uncaught render error:', error, info?.componentStack);
   }
 
   render() {
@@ -45,7 +45,7 @@ export default class ErrorBoundary extends Component {
               type="button"
               onClick={() => window.location.reload()}
               style={{
-                background: 'linear-gradient(135deg,#7B6FE8,#C060F0)', color: '#fff',
+                background: '#D4A24A', color: '#17110A',
                 border: 'none', borderRadius: 10, padding: '12px 28px',
                 fontSize: 15, fontWeight: 700, cursor: 'pointer',
               }}
