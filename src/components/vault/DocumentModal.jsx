@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Pencil, MoreVertical, Download, Trash2, Copy, Check, AlertCircle } from 'lucide-react';
 import { Badge, fmtDate, docIcon } from '../../utils.jsx';
 import { VAULT_CAT } from '../../data.js';
+import DocFace, { kindOf } from '../kura/DocFace.jsx';
 
 /**
  * Document detail modal.
@@ -34,8 +35,13 @@ export default function DocumentModal({
         {img ? (
           <img src={img} style={{ width: '100%', maxHeight: 180, objectFit: 'contain', borderRadius: 10, background: 'var(--bg2)', marginBottom: 16 }} alt="Document" />
         ) : (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-            <span className="no-img-tag"><AlertCircle size={11} />No image attached</span>
+          <div style={{ marginBottom: 18 }}>
+            <div style={{ width: 'min(100%, 300px)', margin: '0 auto' }}>
+              <DocFace kind={kindOf(doc.cat)} title={doc.name} sub={doc.by} num={masked} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+              <span className="no-img-tag"><AlertCircle size={11} />No image attached</span>
+            </div>
           </div>
         )}
 

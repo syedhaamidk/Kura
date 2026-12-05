@@ -10,7 +10,13 @@ let workerPromise = null;
 
 async function getWorker() {
   if (!workerPromise) {
-    workerPromise = import('tesseract.js').then(({ createWorker }) => createWorker('eng'));
+    workerPromise = import('tesseract.js').then(({ createWorker }) => createWorker('eng', 1, {
+      // Self-hosted (see scripts/copy-tesseract.mjs): works offline and needs no third-party host.
+      workerPath: '/tesseract/worker.min.js',
+      corePath: '/tesseract/core',
+      langPath: '/tesseract/lang',
+      workerBlobURL: false,
+    }));
   }
   return workerPromise;
 }
@@ -74,7 +80,7 @@ function parseDocumentText(text) {
   }
 
   // Dates — look for DD/MM/YYYY or DD-MM-YYYY
-  const datePattern = /\b(\d{2}[\/\-]\d{2}[\/\-]\d{4})\b/g;
+  const datePattern = /\b(\d{2}[/-]\d{2}[/-]\d{4})\b/g;
   const dates = [];
   let match;
   while ((match = datePattern.exec(text)) !== null) {

@@ -28,4 +28,14 @@ export function installModalFocus() {
     }
   };
   new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
+
+  // Escape closes the top-most modal by activating its own Close button, so the app's normal
+  // close/cancel logic still runs (no separate code path to keep in sync).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const open = document.querySelectorAll(sel);
+    const top = open[open.length - 1];
+    const close = top && top.querySelector('button[aria-label^="Close"]');
+    if (close) { e.preventDefault(); close.click(); }
+  });
 }

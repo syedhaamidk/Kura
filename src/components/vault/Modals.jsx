@@ -7,7 +7,7 @@ import { getAuditLog } from '../../crypto.js';
  * All modals for the vault app, extracted from VaultApp for maintainability.
  */
 export function AddDocumentModal({
-  addOpen, editingId, addTab, setAddTab, file, filePrev, drag, analyzing, analyzed, aErr,
+  addOpen, editingId, addTab, setAddTab, file, filePrev, drag, setDrag, analyzing, analyzed, aErr,
   nd, setNd, savingDoc, fileRef, onFile, onCancel, onSave, onRemoveFile, onManualEntry,
 }) {
   if (!addOpen) return null;
@@ -109,7 +109,10 @@ export function AddDocumentModal({
   );
 }
 
-export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft, emEditing, emSaving, onClose, onEdit, onSave, onShare, onCancelEdit }) {
+// "a, b, c" -> ['a','b','c'] for the allergies / medications / conditions fields
+const listFromText = (value) => value.split(',').map((item) => item.trim()).filter(Boolean);
+
+export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft, setEmDraft, emEditing, emSaving, onClose, onEdit, onSave, onShare, onCancelEdit }) {
   if (!emOpen) return null;
   return (
     <div className="mbg" onClick={onClose}>
@@ -127,32 +130,35 @@ export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft,
           <button className="abic" aria-label="Close emergency card" onClick={onClose}><X size={18} /></button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, alignItems: 'start', marginBottom: 16 }}>
-          <div style={{ background: 'var(--res)', border: '1px solid rgba(248,113,113,.2)', borderRadius: 14, padding: 18, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            {[
-              { l: 'Blood Type', v: <span style={{ fontSize: 26, fontWeight: 700, color: 'var(--re)', fontFamily: 'var(--font-display)' }}>{emergency.bloodType || '—'}</span> },
-              { l: 'Organ Donor', v: emergency.donor ? 'Yes ✓' : 'No' },
-              { l: 'Allergies', v: (emergency.allergies || []).join(', ') || 'None listed' },
-              { l: 'Medications', v: (emergency.medications || []).join(', ') || 'None listed' },
-              { l: 'Conditions', v: (emergency.conditions || []).join(', ') || 'None listed' },
-              { l: 'Emergency Contact', v: <div><div style={{ fontWeight: 600, fontSize: 13, color: 'var(--tx)' }}>{(emergency.contact || {}).name || 'Not provided'}</div><div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{(emergency.contact || {}).phone}</div></div> },
-            ].map((r) => (
-              <div key={r.l}>
-                <div className="lbl" style={{ marginBottom: 4 }}>{r.l}</div>
-                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx2)' }}>{r.v}</div>
-              </div>
-            ))}
+        <div className="ecard">
+          <div className="ecard-head">
+            <span className="ecard-cross" aria-hidden="true" />
+            <div><b>Emergency medical information</b><small>Show this to medical staff</small></div>
           </div>
-
-          <div style={{ textAlign: 'center', background: 'var(--bg2)', borderRadius: 12, padding: 10, border: '1px solid var(--bd)' }}>
-            {qrDataUrl ? (
-              <img src={qrDataUrl} width={155} height={155} alt="Emergency QR generated locally" style={{ display: 'block', borderRadius: 6 }} />
-            ) : (
-              <div style={{ width: 155, height: 155, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--tx4)', fontSize: 11, textAlign: 'center', padding: 12 }}>
-                {qrError ? 'QR unavailable — use Share instead' : 'Generating QR locally…'}
+          <div className="ecard-body">
+            <div className="ecard-info">
+              <div className="ecard-blood">
+                <span className="drop" aria-hidden="true"><b>{emergency.bloodType || '—'}</b></span>
+                <div><small>Blood type</small><p>{emergency.donor ? 'Organ donor' : 'Not an organ donor'}</p></div>
               </div>
-            )}
-            <p style={{ fontSize: 10, color: 'var(--tx4)', margin: '8px 0 0', fontWeight: 500 }}>Generated locally ·<br />no QR data leaves this device</p>
+              {[
+                ['Allergies', (emergency.allergies || []).join(', ') || 'None listed'],
+                ['Medications', (emergency.medications || []).join(', ') || 'None listed'],
+                ['Conditions', (emergency.conditions || []).join(', ') || 'None listed'],
+              ].map(([l, v]) => <section key={l}><h4>{l}</h4><p>{v}</p></section>)}
+              <section>
+                <h4>Emergency contact</h4>
+                <p><strong>{(emergency.contact || {}).name || 'Not provided'}</strong>{(emergency.contact || {}).phone ? <><br />{emergency.contact.phone}</> : null}</p>
+              </section>
+            </div>
+            <div className="ecard-qr">
+              {qrDataUrl ? (
+                <img src={qrDataUrl} width={155} height={155} alt="Emergency QR generated locally" />
+              ) : (
+                <div className="qr-wait">{qrError ? 'QR unavailable. Use Share instead.' : 'Generating QR locally…'}</div>
+              )}
+              <small>Generated locally.<br />No QR data leaves this device.</small>
+            </div>
           </div>
         </div>
 
@@ -205,7 +211,7 @@ export function EmergencyModal({ emOpen, emergency, qrDataUrl, qrError, emDraft,
   );
 }
 
-export function ChangePinModal({ pinModal, pinOld, pinNew, pinNew2, pinChErr, pinChBusy, onClose, onSave }) {
+export function ChangePinModal({ pinModal, pinOld, setPinOld, pinNew, setPinNew, pinNew2, setPinNew2, pinChErr, pinChBusy, onClose, onSave }) {
   if (!pinModal) return null;
   return (
     <div className="mbg" onClick={onClose}>

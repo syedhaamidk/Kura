@@ -1,0 +1,10 @@
+/* Shippori Mincho Bold, subset to the single glyph 蔵 (kura). The full Japanese
+   set is ~1.4 MB; this is a few KB. Only the brand mark uses it. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/shippori-kura.woff2') format('woff2');
+  unicode-range: U+8535;
+}
