@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { VAULT_CAT } from '../../data.js';
 import { daysLeft } from '../../utils.jsx';
+import DocFace, { kindOf } from './DocFace.jsx';
 import '../../kura/app.css';
 
 const SKIN = { // drawer colours from the Kura palette: [background, text]
@@ -44,7 +45,7 @@ export default function KuraShell({
   const [sheet, setSheet] = useState(false);
   const gridRef = useRef(null); const before = useRef(null);
   const homeRef = useRef(null); const dockRef = useRef(null);
-  const sheetRef = useRef(false); const restore = useRef(false); const closeRef = useRef(null); const opener = useRef(null); const gooRef = useRef(null); const alertBtn = useRef(null);
+  const sheetRef = useRef(false); const restore = useRef(false); const closeRef = useRef(null); const opener = useRef(null); const gooRef = useRef(null); const gooText = useRef(null); const [gooH, setGooH] = useState(230); const alertBtn = useRef(null);
 
   const cats = useMemo(() => Object.keys(VAULT_CAT).filter((k) => k !== 'all'), []);
   const s = q.trim().toLowerCase();
@@ -76,6 +77,9 @@ export default function KuraShell({
     addEventListener('pointerdown', down); addEventListener('keydown', key);
     return () => { removeEventListener('pointerdown', down); removeEventListener('keydown', key); };
   }, []);
+  useLayoutEffect(() => {
+    if (gooText.current) setGooH(Math.min(gooText.current.offsetHeight + 26, Math.round(innerHeight * 0.7)));
+  }, [alertsOpen, notifs.length]);
   // while the sheet is open the page behind it is inert
   useEffect(() => {
     sheetRef.current = sheet;
@@ -128,7 +132,11 @@ export default function KuraShell({
             if (s && list.length === 0) return null;
             return (
               <section key={k} className={`cat${open ? ' open' : ''}`} style={{ background: bg, color: fg }}>
-                <div className="peek">{all.slice(0, 3).map((d, i) => <i key={d.id} style={{ '--n': i }} />)}</div>
+                <div className="peek">
+                  {all.length ? all.slice(0, 3).map((d, i) => (
+                    <div className="pk" key={d.id} style={{ '--n': i }}><DocFace kind={kindOf(k)} title={d.name} sub={d.by} num={mask(d.num)} /></div>
+                  )) : <div className="pk" style={{ '--n': 0 }}><DocFace ghost={`Add ${label.toLowerCase()}`} /></div>}
+                </div>
                 <div className="face">
                   <div><h2>{label}</h2><div>{all.length} {all.length === 1 ? 'document' : 'documents'}</div></div>
                   <div>{bad ? `${bad} expired` : all.length ? 'Up to date' : 'Nothing filed yet'}</div>
@@ -152,7 +160,12 @@ export default function KuraShell({
                       </article>
                     );
                   })}
-                  {all.length === 0 && <div className="none">No {label.toLowerCase()} documents yet. Use Add to file your first one.</div>}
+                  {all.length === 0 && (
+                    <div className="none">
+                      <div>No {label.toLowerCase()} documents yet.</div>
+                      <button type="button" className="pill solid" onClick={onAdd}>Add a {label.toLowerCase()} document</button>
+                    </div>
+                  )}
                 </div>
               </section>
             );
@@ -161,9 +174,9 @@ export default function KuraShell({
       </main>
 
       {/* gooey alerts bubble */}
-      <div id="goo" ref={gooRef} className={alertsOpen ? 'open' : ''} role="region" aria-label="Alerts">
+      <div id="goo" ref={gooRef} style={{ height: gooH }} className={alertsOpen ? 'open' : ''} role="region" aria-label="Alerts">
         <div className="shape" aria-hidden="true"><i className="card" /><i className="dot" /></div>
-        <div className="text">
+        <div className="text" ref={gooText}>
           <h2>{notifs.length ? `${notifs.length} alert${notifs.length > 1 ? 's' : ''}` : 'No alerts'}</h2>
           <ul>{notifs.length ? notifs.slice(0, 5).map((n) => <li key={`${n.id}-${n.type}`}>{n.msg}</li>) : <li>Everything is up to date.</li>}</ul>
         </div>

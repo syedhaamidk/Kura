@@ -32,6 +32,7 @@ function poolSize(passphrase) {
   if (/[0-9]/.test(passphrase)) pool += POOL_DIGIT;
   if (/[^a-zA-Z0-9]/.test(passphrase)) {
     // If there are non-ASCII characters, use the Unicode pool.
+    // eslint-disable-next-line no-control-regex -- intentional: tests for any non-ASCII character
     if (/[^\x00-\x7F]/.test(passphrase)) {
       pool += POOL_UNICODE;
     } else {

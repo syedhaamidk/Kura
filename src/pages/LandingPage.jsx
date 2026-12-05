@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { usePwaInstall } from '../utils/usePwaInstall.js';
 import { useLowEndDevice } from '../utils/useLowEndDevice.js';
+import DocFace from '../components/kura/DocFace.jsx';
 import InstallHelpSheet from '../components/InstallHelpSheet.jsx';
 import '../kura/landing.css';
 import '../kura/app.css'; // drawers on this page reuse the app's styles
 
 const DRAWERS = [
-  { k: 'Identity', bg: '#E8641E', fg: '#240804', docs: [['Identity card', 'Sample registry', 'Valid until 2031', '5678'], ['Passport', 'Sample passport office', 'Expires in 3 months', '4521']] },
-  { k: 'Medical', bg: '#1560B0', fg: '#ffffff', docs: [['Blood test report', 'Sample diagnostics', 'No expiry', '0042']] },
-  { k: 'Education', bg: '#F2A65A', fg: '#240804', docs: [['Degree certificate', 'Sample university', 'No expiry', '9917']] },
+  { k: 'Identity', kind: 'id', bg: '#E8641E', fg: '#240804', docs: [['Identity card', 'Sample registry', 'Valid until 2031', '5678'], ['Passport', 'Sample passport office', 'Expires in 3 months', '4521']] },
+  { k: 'Medical', kind: 'med', bg: '#1560B0', fg: '#ffffff', docs: [['Blood test report', 'Sample diagnostics', 'No expiry', '0042']] },
+  { k: 'Education', kind: 'edu', bg: '#F2A65A', fg: '#240804', docs: [['Degree certificate', 'Sample university', 'No expiry', '9917']] },
+  { k: 'Property', kind: 'deed', bg: '#5c1a10', fg: '#F6EBD3', docs: [['Property deed', 'Sample land registry', 'No expiry', '3310']] },
 ];
 
 /** The vault screen, as drawers. Same markup and FLIP motion as the real app; all data is sample. */
@@ -28,9 +30,9 @@ function SampleDrawers() {
   return (
     <div className="kx sampled">
       <div id="grid" ref={grid}>
-        {DRAWERS.map(({ k, bg, fg, docs }) => (
+        {DRAWERS.map(({ k, kind, bg, fg, docs }) => (
           <div key={k} role="group" aria-label={`${k} drawer`} className={`cat${open === k ? ' open' : ''}`} style={{ background: bg, color: fg }}>
-            <div className="peek">{docs.map((d, i) => <i key={d[0]} style={{ '--n': i }} />)}</div>
+            <div className="peek">{docs.map((d, i) => <div className="pk" key={d[0]} style={{ '--n': i }}><DocFace kind={kind} title={d[0]} sub={d[1]} num={`•••• ${d[3]}`} /></div>)}</div>
             <div className="face"><div><h2>{k}</h2><div>{docs.length} {docs.length === 1 ? 'document' : 'documents'}</div></div><div>Sample drawer</div></div>
             <button type="button" className="hit" aria-expanded={open === k} aria-label={`${k}, ${docs.length} sample documents`} onClick={() => toggle(k)} />
             <div className="docs">
@@ -71,12 +73,18 @@ export default function LandingPage({ onEnterVault, onPrivacy }) {
   useEffect(() => {
     if (lowEnd) { setNo3d(true); return undefined; }
     let stop = null; let cancelled = false;
-    import('../kura/scene.js').then(({ default: start }) => {
-      if (cancelled) return;
-      stop = start(root.current);
-      if (!stop) setNo3d(true);
-    }).catch(() => setNo3d(true));
-    return () => { cancelled = true; if (stop) stop(); };
+    // Start the scene when the browser is idle, so the headline, buttons and layout are
+    // interactive first (the scene's texture and shader setup is a long task).
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 250));
+    const unidle = window.cancelIdleCallback || clearTimeout;
+    const handle = idle(() => {
+      import('../kura/scene.js').then(({ default: start }) => {
+        if (cancelled) return;
+        stop = start(root.current);
+        if (!stop) setNo3d(true);
+      }).catch(() => setNo3d(true));
+    }, { timeout: 2000 });
+    return () => { cancelled = true; unidle(handle); if (stop) stop(); };
   }, [lowEnd]);
 
   return (

@@ -5,6 +5,7 @@ import {
   Fingerprint, Globe, Car, Key, Droplet, Syringe, FileText,
 } from 'lucide-react';
 import { VAULT_CAT } from './data.js';
+import DocFace, { kindOf } from './components/kura/DocFace.jsx';
 import { validateIndianDocument } from './utils/documentValidation.js';
 
 // ── Image compression ────────────────────────────────────────────────────────
@@ -181,14 +182,23 @@ export function DocForm({ nd, setNd }) {
     textTransform: 'none', letterSpacing: 0,
   };
 
+  // Live preview: the document face fills in as you type (number stays masked, like everywhere else).
+  const maskNum = (n) => (n ? (n.length > 4 ? `•••• ${n.slice(-4)}` : '••••') : '•••• ••••');
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ width: 'min(100%, 280px)', margin: '0 auto 4px' }}>
+        <DocFace kind={kindOf(nd.cat)} title={nd.name || 'Document name'} sub={nd.by || 'Issuing authority'} num={maskNum(nd.num)} />
+      </div>
       {[
         { l: 'Document Name *',   p: 'e.g. Passport, Health insurance', k: 'name' },
         { l: 'Document Number *', p: 'e.g. X0000000',        k: 'num'  },
         { l: 'Issued By',         p: 'Issuing authority',           k: 'by'   },
       ].map(({ l, p, k }) => {
-        const validation = k === 'num' && nd[k] ? validateIndianDocument(nd[k]) : null;
+        // Only numbers that look like an Aadhaar or PAN get format checks. Any other document number
+        // (passport, licence, policy…) is accepted as typed instead of being flagged "unrecognized".
+        const checked = k === 'num' && nd[k] ? validateIndianDocument(nd[k]) : null;
+        const validation = checked && checked.type ? checked : null;
         return (
           <div key={k}>
             <label htmlFor={`docf-${k}`} style={lbl}>{l}</label>

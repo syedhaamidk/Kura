@@ -1,0 +1,82 @@
+/* Document faces + emergency card. Physical objects, so colours are fixed in both themes. */
+.dfw{container-type:inline-size;width:100%}
+.df{position:relative;display:block;width:100%;aspect-ratio:1.6;border-radius:5cqw;overflow:hidden;color:#3A0F0A;font-family:Poppins,system-ui,sans-serif;box-shadow:0 .5cqw 0 rgba(58,15,10,.1),0 5cqw 10cqw -4cqw rgba(20,4,0,.5)}
+.df b,.df span,.df code{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.df-main b{font:400 7.4cqw/1.15 'Young Serif',Georgia,serif}
+.df-main span{font-size:4.2cqw;opacity:.75}
+.df-main code{font:600 4.8cqw/1.2 Poppins,sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+
+/* identity card */
+.df-id{background:linear-gradient(180deg,#E8641E 0 15cqw,#F6EBD3 15cqw)}
+.df-holo{position:absolute;right:5cqw;top:2.6cqw;width:9.8cqw;height:9.8cqw;border-radius:50%;background:conic-gradient(#F2A65A,#F6EBD3,#1560B0,#E8641E,#F2A65A)}
+.df-photo{position:absolute;left:6cqw;top:21cqw;width:25cqw;height:31cqw;border-radius:3cqw;background:radial-gradient(circle at 50% 36%,#3A0F0A 0 21%,transparent 22%),radial-gradient(ellipse at 50% 102%,#3A0F0A 0 47%,transparent 48%),#E4CFA6}
+.df-id .df-main{position:absolute;left:36cqw;top:21cqw;right:6cqw;display:grid;gap:1.6cqw}
+.df-bar{position:absolute;left:6cqw;right:6cqw;bottom:5cqw;height:6.5cqw;background:repeating-linear-gradient(90deg,#3A0F0A 0 .7cqw,transparent .7cqw 1.5cqw,#3A0F0A 1.5cqw 2.8cqw,transparent 2.8cqw 3.4cqw)}
+
+/* medical / emergency card */
+.df-med{background:linear-gradient(135deg,#C23B2A,#8E1C13);color:#F6EBD3}
+.df-cross{position:absolute;left:7cqw;top:9cqw;width:20cqw;height:20cqw;background:linear-gradient(#F6EBD3,#F6EBD3) center/100% 34% no-repeat,linear-gradient(#F6EBD3,#F6EBD3) center/34% 100% no-repeat}
+.df-med .df-main{position:absolute;left:33cqw;top:10cqw;right:6cqw;display:grid;gap:1.6cqw}
+.df-med::after{content:"";position:absolute;left:7cqw;right:7cqw;bottom:25cqw;height:.5cqw;background:#F6EBD399}
+.df-med svg{position:absolute;left:7cqw;bottom:6cqw;width:86cqw;height:14cqw;fill:none;stroke:#F6EBD3;stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+
+/* financial: statement / invoice */
+.df-fin{background:#FFFAF0;padding:6cqw 7cqw;display:flex;flex-direction:column;gap:4cqw}
+.df-fin .df-head{display:flex;justify-content:space-between;align-items:center;gap:4cqw;border-bottom:.5cqw solid rgba(58,15,10,.4);padding-bottom:3cqw}
+.df-fin .df-head b{font:400 7.2cqw/1.1 'Young Serif',Georgia,serif}
+.df-fin .amt{flex:none;width:22cqw;height:5cqw;border-radius:9cqw;background:#E8641E}
+.df-fin .row{display:flex;justify-content:space-between;gap:10cqw}
+.df-fin .row i{height:2.2cqw;border-radius:9cqw;background:rgba(58,15,10,.18)}
+.df-fin .row i:first-child{width:46%}.df-fin .row i:last-child{width:16%}
+.df-fin .tot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.df-fin .tot span{font:600 4.2cqw Poppins,sans-serif;opacity:.8}
+.df-fin .tot i{width:24cqw;height:5.4cqw;border-radius:9cqw;background:#3A0F0A}
+
+/* property deed + legal agreement: framed paper, wax seal, signature */
+.df-paper{background:#FFFAF0}
+.df-frame{position:absolute;inset:2.6cqw;border:.5cqw solid #3A0F0A;border-radius:2.4cqw;box-shadow:inset 0 0 0 1.2cqw #FFFAF0,inset 0 0 0 1.7cqw rgba(58,15,10,.4)}
+.df-legal .df-frame{border-color:#1560B0;box-shadow:inset 0 0 0 1.2cqw #FFFAF0,inset 0 0 0 1.7cqw #F2A65A}
+.df-title{position:absolute;top:8.5cqw;left:10cqw;right:10cqw;text-align:center;font:400 6.6cqw/1.15 'Young Serif',Georgia,serif}
+.df-sub{position:absolute;top:18.5cqw;left:10cqw;right:10cqw;text-align:center;font-size:3.6cqw;opacity:.7}
+.df-lines{position:absolute;left:11cqw;right:11cqw;top:29cqw;display:grid;gap:3cqw}
+.df-lines i{display:block;height:1.6cqw;border-radius:9cqw;background:rgba(58,15,10,.2)}
+.df-lines i:last-child{width:62%}
+.df-seal{position:absolute!important;left:9cqw;bottom:6cqw;width:16cqw;height:16cqw;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 30%,#c4421f,#6e1208 72%);color:#F2A65A;display:grid!important;place-items:center;font:700 7.8cqw 'Shippori Mincho',serif;box-shadow:inset 0 0 0 1.3cqw #85190c;overflow:visible!important}
+.df-sign{position:absolute;right:10cqw;bottom:8cqw;width:30cqw;height:10cqw;fill:none;stroke:#1560B0;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+
+/* education: report card */
+.df-edu{background:#F6EBD3}
+.df-band{height:19cqw;background:#d9c49a;display:flex;align-items:center;justify-content:center;padding:0 8cqw}
+.df-band b{font:400 6.4cqw 'Young Serif',Georgia,serif}
+.df-grid{position:absolute;left:6cqw;right:6cqw;top:24cqw;bottom:6cqw;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(4,1fr);border:.4cqw solid rgba(58,15,10,.4)}
+.df-grid i{border:.2cqw solid rgba(58,15,10,.25)}
+.df-grid i:nth-child(-n+3){background:#5c1a10}
+
+/* empty drawer: ghost card */
+.df-ghost{background:rgba(246,235,211,.12);border:.7cqw dashed currentColor;display:grid;place-content:center;justify-items:center;gap:2cqw;text-align:center;box-shadow:none;color:inherit}
+.df-ghost span{font:400 18cqw/1 'Young Serif',Georgia,serif}
+.df-ghost b{font:600 5cqw Poppins,sans-serif}
+
+/* ═══ Emergency card (modal): the red physical card ═══ */
+.ecard{position:relative;border-radius:22px;padding:20px;margin-bottom:16px;color:#F6EBD3;background:linear-gradient(135deg,#C23B2A,#8E1C13);box-shadow:0 18px 36px -14px rgba(120,20,10,.6)}
+.ecard-head{display:flex;align-items:center;gap:14px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(246,235,211,.4)}
+.ecard-cross{flex:none;width:38px;height:38px;background:linear-gradient(#F6EBD3,#F6EBD3) center/100% 34% no-repeat,linear-gradient(#F6EBD3,#F6EBD3) center/34% 100% no-repeat}
+.ecard-head b{display:block;font:400 18px/1.2 'Young Serif',Georgia,serif}
+.ecard-head small{font-size:12px;opacity:.85}
+.ecard-body{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
+.ecard-info{display:grid;gap:12px}
+.ecard-info section{padding-top:11px;border-top:1px solid rgba(246,235,211,.3)}
+.ecard-info h4{font:600 12px Poppins,sans-serif;opacity:.8;margin:0 0 3px}
+.ecard-info p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.ecard-blood{display:flex;align-items:center;gap:14px}
+.ecard-blood .drop{flex:none;width:52px;height:52px;background:#F6EBD3;border-radius:0 50% 50% 50%;transform:rotate(45deg);display:grid;place-items:center}
+.ecard-blood .drop b{transform:rotate(-45deg);color:#8E1C13;font:400 19px 'Young Serif',Georgia,serif}
+.ecard-blood small{font:600 12px Poppins,sans-serif;opacity:.8}
+.ecard-blood p{margin:2px 0 0;font-size:14px}
+.ecard-qr{background:#F6EBD3;color:#3A0F0A;border-radius:16px;padding:10px;text-align:center;width:max-content}
+.ecard-qr img{display:block;border-radius:8px}
+.ecard-qr small{display:block;margin-top:7px;font-size:10px;line-height:1.35;opacity:.8}
+.ecard-qr .qr-wait{width:155px;height:155px;display:grid;place-items:center;font-size:11px;padding:12px;opacity:.7}
+@media(max-width:560px){.ecard-body{grid-template-columns:1fr}.ecard-qr{justify-self:center}}
+.df-main b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.df-fin .df-head b{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

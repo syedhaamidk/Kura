@@ -73,7 +73,6 @@ const cloneEmergency = (value = {}) => ({
   donor: Boolean(value.donor),
 });
 
-const listFromText = (value) => value.split(',').map((item) => item.trim()).filter(Boolean);
 const initialEmergency = () => cloneEmergency(DEMO_MODE ? DEMO_EMERGENCY : EMPTY_EMERGENCY);
 
 // ── VaultApp ──────────────────────────────────────────────────────────────────
@@ -1105,7 +1104,8 @@ export default function VaultApp({ onBack }) {
         await navigator.share({ title: 'Kura Emergency Card', text });
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
-        showToast('Emergency card copied to clipboard');
+        showToast(`Emergency card copied — clipboard clears in ${CLIPBOARD_CLEAR_MS / 1000}s`);
+        scheduleClipboardClear();
       } else {
         throw new Error('Sharing unavailable');
       }
@@ -1285,7 +1285,7 @@ export default function VaultApp({ onBack }) {
         setAddTab={setAddTab}
         file={file}
         filePrev={filePrev}
-        drag={drag}
+        drag={drag} setDrag={setDrag}
         analyzing={analyzing}
         analyzed={analyzed}
         aErr={aErr}
@@ -1307,6 +1307,7 @@ export default function VaultApp({ onBack }) {
         qrDataUrl={qrDataUrl}
         qrError={qrError}
         emDraft={emDraft}
+        setEmDraft={setEmDraft}
         emEditing={emEditing}
         emSaving={emSaving}
         onClose={() => setEmOpen(false)}
@@ -1320,8 +1321,11 @@ export default function VaultApp({ onBack }) {
       <ChangePinModal
         pinModal={pinModal}
         pinOld={pinOld}
+        setPinOld={setPinOld}
         pinNew={pinNew}
+        setPinNew={setPinNew}
         pinNew2={pinNew2}
+        setPinNew2={setPinNew2}
         pinChErr={pinChErr}
         pinChBusy={pinChBusy}
         onClose={() => setPinModal(false)}
@@ -1369,7 +1373,7 @@ export default function VaultApp({ onBack }) {
 
       {/* ═══ TOAST ═══ */}
       {toast && (
-        <div className="fa" style={{ position: 'fixed', bottom: 24, right: 24, display: 'flex', alignItems: 'center', gap: 8, background: toast.type === 'err' ? 'var(--re)' : 'var(--tx)', color: 'var(--bg)', padding: '10px 16px', borderRadius: 12, fontSize: 13, fontWeight: 600, zIndex: 200, boxShadow: 'var(--s4)' }}>
+        <div className="fa" role="status" aria-live="polite" style={{ position: 'fixed', bottom: 24, right: 24, display: 'flex', alignItems: 'center', gap: 8, background: toast.type === 'err' ? 'var(--re)' : 'var(--tx)', color: 'var(--bg)', padding: '10px 16px', borderRadius: 12, fontSize: 13, fontWeight: 600, zIndex: 200, boxShadow: 'var(--s4)' }}>
           {toast.type === 'err' ? <AlertCircle size={14} /> : <Check size={14} />}
           {toast.txt}
         </div>
